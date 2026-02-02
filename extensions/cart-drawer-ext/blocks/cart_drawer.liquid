@@ -3,7 +3,21 @@
   Minimalistic cart drawer using Web Components
 {% endcomment %}
 
-<simple-cart-drawer class="simple-cart-drawer" data-auto-open="{{ block.settings.auto_open }}">
+{{ 'cart-drawer.css' | asset_url | stylesheet_tag }}
+
+<simple-cart-drawer
+  class="simple-cart-drawer"
+  data-auto-open="{{ block.settings.auto_open }}"
+  style="
+    --cart-drawer-width: {{ block.settings.drawer_width }}px;
+    --cart-drawer-bg: {{ block.settings.background_color }};
+    --cart-drawer-text: {{ block.settings.text_color }};
+    --cart-drawer-border: {{ block.settings.border_color }};
+    --cart-drawer-footer-bg: {{ block.settings.footer_background }};
+    --cart-drawer-checkout-bg: {{ block.settings.checkout_bg_color }};
+    --cart-drawer-checkout-text: {{ block.settings.checkout_text_color }};
+    --cart-drawer-sale: {{ block.settings.sale_price_color | default: '#b12704' }};
+  ">
   <dialog
     id="simple-cart-dialog"
     class="simple-cart-drawer__dialog"
@@ -54,6 +68,12 @@
         data-cart-content
       >
         {% if cart.item_count > 0 %}
+          <!-- Column Headers -->
+          <div class="simple-cart-drawer__table-header">
+            <span class="simple-cart-drawer__col-product">{{ block.settings.product_label | default: 'PRODUCT' }}</span>
+            <span class="simple-cart-drawer__col-total">{{ block.settings.total_label | default: 'TOTAL' }}</span>
+          </div>
+
           <div
             class="simple-cart-drawer__items"
             data-cart-items
@@ -67,10 +87,10 @@
                 <div class="simple-cart-drawer__item-image">
                   {% if item.image %}
                     <img
-                      src="{{ item.image | image_url: width: 100 }}"
+                      src="{{ item.image | image_url: width: 200 }}"
                       alt="{{ item.title | escape }}"
-                      width="80"
-                      height="80"
+                      width="100"
+                      height="100"
                       loading="lazy"
                     >
                   {% else %}
@@ -80,17 +100,34 @@
 
                 <div class="simple-cart-drawer__item-details">
                   <div class="simple-cart-drawer__item-header">
-                    <h3 class="simple-cart-drawer__item-title">
-                      <a href="{{ item.url }}">{{ item.product.title }}</a>
-                    </h3>
-                    <span class="simple-cart-drawer__item-price">
-                      {{ item.final_line_price | money }}
-                    </span>
+                    <div class="simple-cart-drawer__item-info">
+                      <h3 class="simple-cart-drawer__item-title">
+                        <a href="{{ item.url }}">{{ item.product.title }}</a>
+                      </h3>
+                      {% if item.variant.title != 'Default Title' %}
+                        <p class="simple-cart-drawer__item-variant">{{ item.variant.title }}</p>
+                      {% endif %}
+                      <div class="simple-cart-drawer__item-prices">
+                        {% if item.original_line_price > item.final_line_price %}
+                          <span class="simple-cart-drawer__item-price-compare">
+                            {{ item.original_line_price | money }}
+                          </span>
+                        {% endif %}
+                        <span class="simple-cart-drawer__item-price {% if item.original_line_price > item.final_line_price %}simple-cart-drawer__item-price--sale{% endif %}">
+                          {{ item.final_line_price | money }}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      class="simple-cart-drawer__remove"
+                      data-remove-item
+                      data-line-key="{{ item.key }}"
+                      aria-label="Remove item"
+                    >
+                      {% render 'icon-trash' %}
+                    </button>
                   </div>
-
-                  {% if item.variant.title != 'Default Title' %}
-                    <p class="simple-cart-drawer__item-variant">{{ item.variant.title }}</p>
-                  {% endif %}
 
                   <div class="simple-cart-drawer__item-actions">
                     <div class="simple-cart-drawer__quantity">
@@ -102,8 +139,8 @@
                         aria-label="Decrease quantity"
                       >
                         <svg
-                          width="16"
-                          height="16"
+                          width="14"
+                          height="14"
                           viewBox="0 0 16 16"
                           fill="none"
                           stroke="currentColor"
@@ -126,8 +163,8 @@
                         aria-label="Increase quantity"
                       >
                         <svg
-                          width="16"
-                          height="16"
+                          width="14"
+                          height="14"
                           viewBox="0 0 16 16"
                           fill="none"
                           stroke="currentColor"
@@ -138,15 +175,6 @@
                         </svg>
                       </button>
                     </div>
-
-                    <button
-                      type="button"
-                      class="simple-cart-drawer__remove"
-                      data-remove-item
-                      data-line-key="{{ item.key }}"
-                    >
-                      {{ block.settings.remove_text | default: 'Remove' }}
-                    </button>
                   </div>
                 </div>
               </div>
@@ -185,7 +213,6 @@
           <a
             href="{{ routes.cart_url | append: '/checkout' }}"
             class="simple-cart-drawer__checkout-btn"
-            style="background-color: {{ block.settings.checkout_bg_color }}; color: {{ block.settings.checkout_text_color }};"
           >
             {{ block.settings.checkout_text | default: 'Checkout' }}
           </a>
@@ -201,386 +228,6 @@
   </dialog>
 </simple-cart-drawer>
 
-<style>
-  /* Hide native theme cart drawers */
-  cart-drawer:not(simple-cart-drawer),
-  #cart-drawer:not(.simple-cart-drawer__dialog),
-  .cart-drawer:not(.simple-cart-drawer__dialog),
-  #CartDrawer,
-  .drawer--cart,
-  [data-cart-drawer],
-  .js-drawer-open-cart,
-  .cart-drawer-container,
-  .mini-cart,
-  .side-cart,
-  #sidebar-cart,
-  .cart-flyout,
-  #cart-flyout,
-  .header-cart-drawer,
-  [data-section-type="cart-drawer"],
-  cart-notification,
-  .cart-notification {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-
-  .simple-cart-drawer__dialog {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    max-width: {{ block.settings.drawer_width }}px;
-    height: 100%;
-    margin: 0 0 0 auto;
-    padding: 0;
-    border: none;
-    background: {{ block.settings.background_color }};
-    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
-    transform: translateX(100%);
-    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
-    z-index: 10001;
-  }
-
-  .simple-cart-drawer__dialog[open] {
-    transform: translateX(100%);
-  }
-
-  .simple-cart-drawer__dialog[open].is-open {
-    transform: translateX(0);
-  }
-
-  .simple-cart-drawer__dialog::backdrop {
-    background: rgba(0, 0, 0, 0);
-    transition: background 0.4s cubic-bezier(0.32, 0.72, 0, 1);
-  }
-
-  .simple-cart-drawer__dialog[open].is-open::backdrop {
-    background: rgba(0, 0, 0, 0.5);
-  }
-
-  /* Closing animation */
-  .simple-cart-drawer__dialog.is-closing {
-    transform: translateX(100%);
-  }
-
-  .simple-cart-drawer__dialog.is-closing::backdrop {
-    opacity: 0;
-  }
-
-  .simple-cart-drawer__dialog.is-closing .simple-cart-drawer__inner {
-    opacity: 0;
-    transform: translateX(20px);
-    transition-delay: 0s;
-  }
-
-  /* Inner content with opening animation */
-  .simple-cart-drawer__inner {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    color: {{ block.settings.text_color }};
-    opacity: 0;
-    transform: translateX(20px);
-    transition: opacity 0.35s ease, transform 0.35s ease;
-    transition-delay: 0.1s;
-  }
-
-  .simple-cart-drawer__dialog[open].is-open .simple-cart-drawer__inner {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  /* Header */
-  .simple-cart-drawer__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 24px;
-    border-bottom: 1px solid {{ block.settings.border_color }};
-  }
-
-  .simple-cart-drawer__title {
-    font-size: 18px;
-    font-weight: 600;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .simple-cart-drawer__count {
-    font-size: 14px;
-    font-weight: 400;
-    opacity: 0.7;
-  }
-
-  .simple-cart-drawer__close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: inherit;
-    transition: opacity 0.2s ease;
-  }
-
-  .simple-cart-drawer__close:hover {
-    opacity: 0.7;
-  }
-
-  /* Content */
-  .simple-cart-drawer__content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 0;
-  }
-
-  .simple-cart-drawer__items {
-    padding: 0;
-  }
-
-  /* Item */
-  .simple-cart-drawer__item {
-    display: flex;
-    gap: 16px;
-    padding: 20px 24px;
-    border-bottom: 1px solid {{ block.settings.border_color }};
-    position: relative;
-  }
-
-  .simple-cart-drawer__item.is-loading {
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
-  .simple-cart-drawer__item-image {
-    flex-shrink: 0;
-    width: 80px;
-    height: 80px;
-  }
-
-  .simple-cart-drawer__item-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 4px;
-  }
-
-  .simple-cart-drawer__item-placeholder {
-    width: 100%;
-    height: 100%;
-    background: {{ block.settings.border_color }};
-    border-radius: 4px;
-  }
-
-  .simple-cart-drawer__item-details {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .simple-cart-drawer__item-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 4px;
-  }
-
-  .simple-cart-drawer__item-title {
-    font-size: 14px;
-    font-weight: 500;
-    margin: 0;
-    line-height: 1.4;
-  }
-
-  .simple-cart-drawer__item-title a {
-    color: inherit;
-    text-decoration: none;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .simple-cart-drawer__item-title a:hover {
-    text-decoration: underline;
-  }
-
-  .simple-cart-drawer__item-price {
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .simple-cart-drawer__item-variant {
-    font-size: 12px;
-    opacity: 0.7;
-    margin: 0 0 12px 0;
-  }
-
-  .simple-cart-drawer__item-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  /* Quantity */
-  .simple-cart-drawer__quantity {
-    display: flex;
-    align-items: center;
-    border: 1px solid {{ block.settings.border_color }};
-    border-radius: 4px;
-  }
-
-  .simple-cart-drawer__quantity-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: inherit;
-    transition: background-color 0.2s ease;
-  }
-
-  .simple-cart-drawer__quantity-btn:hover {
-    background-color: {{ block.settings.border_color }};
-  }
-
-  .simple-cart-drawer__quantity-value {
-    min-width: 32px;
-    text-align: center;
-    font-size: 14px;
-  }
-
-  .simple-cart-drawer__remove {
-    font-size: 14px;
-    color: {{ block.settings.remove_color }};
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    text-decoration: none;
-  }
-
-  .simple-cart-drawer__remove:hover {
-    text-decoration: underline;
-  }
-
-  /* Empty state */
-  .simple-cart-drawer__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 24px;
-    text-align: center;
-  }
-
-  .simple-cart-drawer__empty p {
-    font-size: 16px;
-    opacity: 0.7;
-    margin: 0 0 20px 0;
-  }
-
-  .simple-cart-drawer__continue-link {
-    font-size: 14px;
-    color: inherit;
-    text-decoration: underline;
-  }
-
-  /* Footer */
-  .simple-cart-drawer__footer {
-    padding: 20px 24px;
-    border-top: 1px solid {{ block.settings.border_color }};
-    background: {{ block.settings.footer_background }};
-  }
-
-  .simple-cart-drawer__subtotal {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-  }
-
-  .simple-cart-drawer__subtotal-label {
-    font-size: 16px;
-    font-weight: 500;
-  }
-
-  .simple-cart-drawer__subtotal-value {
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .simple-cart-drawer__taxes-note {
-    font-size: 12px;
-    opacity: 0.7;
-    margin: 0 0 16px 0;
-  }
-
-  .simple-cart-drawer__checkout-btn {
-    display: block;
-    width: 100%;
-    padding: 14px 20px;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: center;
-    text-decoration: none;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: opacity 0.2s ease;
-    margin-bottom: 12px;
-  }
-
-  .simple-cart-drawer__checkout-btn:hover {
-    opacity: 0.9;
-  }
-
-  .simple-cart-drawer__view-cart {
-    display: block;
-    text-align: center;
-    font-size: 14px;
-    color: inherit;
-    text-decoration: underline;
-  }
-
-  .simple-cart-drawer__view-cart:hover {
-    opacity: 0.7;
-  }
-
-  /* Loading spinner for item */
-  .simple-cart-drawer__item.is-loading::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 20px;
-    height: 20px;
-    margin: -10px 0 0 -10px;
-    border: 2px solid {{ block.settings.border_color }};
-    border-top-color: {{ block.settings.text_color }};
-    border-radius: 50%;
-    animation: simple-cart-spin 0.6s linear infinite;
-  }
-
-  @keyframes simple-cart-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-</style>
-
 <script>
   (function() {
     class SimpleCartDrawer extends HTMLElement {
@@ -592,6 +239,13 @@
         this.autoOpen = this.dataset.autoOpen === 'true';
         this.moneyFormat = window.Shopify?.currency?.active ?
           (window.theme?.moneyFormat || '${{amount}}') : '${{amount}}';
+
+        // SVG Icons
+        this.icons = {
+          trash: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6"/></svg>`,
+          minus: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="8" x2="12" y2="8"></line></svg>`,
+          plus: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="4" x2="8" y2="12"></line><line x1="4" y1="8" x2="12" y2="8"></line></svg>`
+        };
 
         this.bindEvents();
         this.injectCartButton();
@@ -1056,43 +710,47 @@
         }
 
         itemsContainer.innerHTML = cart.items
-          .map((item) => `
+          .map((item) => {
+            const hasDiscount = item.original_line_price > item.final_line_price;
+            return `
             <div class="simple-cart-drawer__item" data-line-item data-line-key="${item.key}">
               <div class="simple-cart-drawer__item-image">
                 ${item.image ? `
-                  <img src="${item.image.replace(/\.(jpg|jpeg|png|gif|webp)/, '_100x.$1')}"
-                       alt="${this.escapeHtml(item.title)}" width="80" height="80" loading="lazy">
+                  <img src="${item.image.replace(/\.(jpg|jpeg|png|gif|webp)/, '_200x.$1')}"
+                       alt="${this.escapeHtml(item.title)}" width="100" height="100" loading="lazy">
                 ` : '<div class="simple-cart-drawer__item-placeholder"></div>'}
               </div>
               <div class="simple-cart-drawer__item-details">
                 <div class="simple-cart-drawer__item-header">
-                  <h3 class="simple-cart-drawer__item-title">
-                    <a href="${item.url}">${this.escapeHtml(item.product_title)}</a>
-                  </h3>
-                  <span class="simple-cart-drawer__item-price">${this.formatMoney(item.final_line_price)}</span>
+                  <div class="simple-cart-drawer__item-info">
+                    <h3 class="simple-cart-drawer__item-title">
+                      <a href="${item.url}">${this.escapeHtml(item.product_title)}</a>
+                    </h3>
+                    ${item.variant_title && item.variant_title !== 'Default Title' ?
+                      `<p class="simple-cart-drawer__item-variant">${this.escapeHtml(item.variant_title)}</p>` : ''}
+                    <div class="simple-cart-drawer__item-prices">
+                      ${hasDiscount ? `<span class="simple-cart-drawer__item-price-compare">${this.formatMoney(item.original_line_price)}</span>` : ''}
+                      <span class="simple-cart-drawer__item-price ${hasDiscount ? 'simple-cart-drawer__item-price--sale' : ''}">${this.formatMoney(item.final_line_price)}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="simple-cart-drawer__remove" data-remove-item data-line-key="${item.key}" aria-label="Remove item">
+                    ${this.icons.trash}
+                  </button>
                 </div>
-                ${item.variant_title && item.variant_title !== 'Default Title' ?
-                  `<p class="simple-cart-drawer__item-variant">${this.escapeHtml(item.variant_title)}</p>` : ''}
                 <div class="simple-cart-drawer__item-actions">
                   <div class="simple-cart-drawer__quantity">
                     <button type="button" class="simple-cart-drawer__quantity-btn" data-decrease-qty data-line-key="${item.key}">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="4" y1="8" x2="12" y2="8"></line>
-                      </svg>
+                      ${this.icons.minus}
                     </button>
                     <span class="simple-cart-drawer__quantity-value" data-quantity-value>${item.quantity}</span>
                     <button type="button" class="simple-cart-drawer__quantity-btn" data-increase-qty data-line-key="${item.key}">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="8" y1="4" x2="8" y2="12"></line>
-                        <line x1="4" y1="8" x2="12" y2="8"></line>
-                      </svg>
+                      ${this.icons.plus}
                     </button>
                   </div>
-                  <button type="button" class="simple-cart-drawer__remove" data-remove-item data-line-key="${item.key}">Remove</button>
                 </div>
               </div>
             </div>
-          `).join('');
+          `}).join('');
       }
 
       escapeHtml(text) {
@@ -1159,9 +817,15 @@
     },
     {
       "type": "text",
-      "id": "remove_text",
-      "label": "Remove text",
-      "default": "Remove"
+      "id": "product_label",
+      "label": "Product column label",
+      "default": "PRODUCT"
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "label": "Total column label",
+      "default": "TOTAL"
     },
     {
       "type": "text",
@@ -1227,9 +891,9 @@
     },
     {
       "type": "color",
-      "id": "remove_color",
-      "label": "Remove link color",
-      "default": "#dc2626"
+      "id": "sale_price_color",
+      "label": "Sale price color",
+      "default": "#b12704"
     }
   ]
 }
