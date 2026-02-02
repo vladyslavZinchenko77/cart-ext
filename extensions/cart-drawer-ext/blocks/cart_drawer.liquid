@@ -1,0 +1,1236 @@
+{% comment %}
+  Cart Drawer Block - Theme App Extension
+  Minimalistic cart drawer using Web Components
+{% endcomment %}
+
+<simple-cart-drawer class="simple-cart-drawer" data-auto-open="{{ block.settings.auto_open }}">
+  <dialog
+    id="simple-cart-dialog"
+    class="simple-cart-drawer__dialog"
+    aria-labelledby="simple-cart-heading"
+  >
+    <div class="simple-cart-drawer__inner">
+      <!-- Debug Banner -->
+      <div style="background: linear-gradient(90deg, #6366f1, #8b5cf6); color: white; padding: 8px 16px; font-size: 12px; font-weight: 600; text-align: center;">
+        Cart Drawer Extension by Bystrov Agency
+      </div>
+      <!-- Header -->
+      <div class="simple-cart-drawer__header">
+        <h2
+          id="simple-cart-heading"
+          class="simple-cart-drawer__title"
+        >
+          {{ block.settings.title | default: 'Shopping Cart' }}
+          <span
+            class="simple-cart-drawer__count"
+            data-cart-count
+          >
+            {{ cart.item_count }}
+          </span>
+        </h2>
+        <button
+          type="button"
+          class="simple-cart-drawer__close"
+          data-close-drawer
+          aria-label="Close"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div
+        class="simple-cart-drawer__content"
+        data-cart-content
+      >
+        {% if cart.item_count > 0 %}
+          <div
+            class="simple-cart-drawer__items"
+            data-cart-items
+          >
+            {% for item in cart.items %}
+              <div
+                class="simple-cart-drawer__item"
+                data-line-item
+                data-line-key="{{ item.key }}"
+              >
+                <div class="simple-cart-drawer__item-image">
+                  {% if item.image %}
+                    <img
+                      src="{{ item.image | image_url: width: 100 }}"
+                      alt="{{ item.title | escape }}"
+                      width="80"
+                      height="80"
+                      loading="lazy"
+                    >
+                  {% else %}
+                    <div class="simple-cart-drawer__item-placeholder"></div>
+                  {% endif %}
+                </div>
+
+                <div class="simple-cart-drawer__item-details">
+                  <div class="simple-cart-drawer__item-header">
+                    <h3 class="simple-cart-drawer__item-title">
+                      <a href="{{ item.url }}">{{ item.product.title }}</a>
+                    </h3>
+                    <span class="simple-cart-drawer__item-price">
+                      {{ item.final_line_price | money }}
+                    </span>
+                  </div>
+
+                  {% if item.variant.title != 'Default Title' %}
+                    <p class="simple-cart-drawer__item-variant">{{ item.variant.title }}</p>
+                  {% endif %}
+
+                  <div class="simple-cart-drawer__item-actions">
+                    <div class="simple-cart-drawer__quantity">
+                      <button
+                        type="button"
+                        class="simple-cart-drawer__quantity-btn"
+                        data-decrease-qty
+                        data-line-key="{{ item.key }}"
+                        aria-label="Decrease quantity"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <line x1="4" y1="8" x2="12" y2="8"></line>
+                        </svg>
+                      </button>
+                      <span
+                        class="simple-cart-drawer__quantity-value"
+                        data-quantity-value
+                      >
+                        {{ item.quantity }}
+                      </span>
+                      <button
+                        type="button"
+                        class="simple-cart-drawer__quantity-btn"
+                        data-increase-qty
+                        data-line-key="{{ item.key }}"
+                        aria-label="Increase quantity"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <line x1="8" y1="4" x2="8" y2="12"></line>
+                          <line x1="4" y1="8" x2="12" y2="8"></line>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="simple-cart-drawer__remove"
+                      data-remove-item
+                      data-line-key="{{ item.key }}"
+                    >
+                      {{ block.settings.remove_text | default: 'Remove' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="simple-cart-drawer__empty">
+            <p>{{ block.settings.empty_text | default: 'Your cart is currently empty.' }}</p>
+            <a
+              href="{{ routes.all_products_collection_url }}"
+              class="simple-cart-drawer__continue-link"
+            >
+              {{ block.settings.continue_text | default: 'Continue shopping' }}
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Footer -->
+      {% if cart.item_count > 0 %}
+        <div class="simple-cart-drawer__footer">
+          <div class="simple-cart-drawer__subtotal">
+            <span class="simple-cart-drawer__subtotal-label">
+              {{ block.settings.subtotal_text | default: 'Subtotal' }}
+            </span>
+            <span
+              class="simple-cart-drawer__subtotal-value"
+              data-cart-subtotal
+            >
+              {{ cart.total_price | money }}
+            </span>
+          </div>
+          <p class="simple-cart-drawer__taxes-note">
+            {{ block.settings.taxes_text | default: 'Taxes and shipping calculated at checkout' }}
+          </p>
+          <a
+            href="{{ routes.cart_url | append: '/checkout' }}"
+            class="simple-cart-drawer__checkout-btn"
+            style="background-color: {{ block.settings.checkout_bg_color }}; color: {{ block.settings.checkout_text_color }};"
+          >
+            {{ block.settings.checkout_text | default: 'Checkout' }}
+          </a>
+          <a
+            href="{{ routes.cart_url }}"
+            class="simple-cart-drawer__view-cart"
+          >
+            {{ block.settings.view_cart_text | default: 'View cart' }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </dialog>
+</simple-cart-drawer>
+
+<style>
+  /* Hide native theme cart drawers */
+  cart-drawer:not(simple-cart-drawer),
+  #cart-drawer:not(.simple-cart-drawer__dialog),
+  .cart-drawer:not(.simple-cart-drawer__dialog),
+  #CartDrawer,
+  .drawer--cart,
+  [data-cart-drawer],
+  .js-drawer-open-cart,
+  .cart-drawer-container,
+  .mini-cart,
+  .side-cart,
+  #sidebar-cart,
+  .cart-flyout,
+  #cart-flyout,
+  .header-cart-drawer,
+  [data-section-type="cart-drawer"],
+  cart-notification,
+  .cart-notification {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .simple-cart-drawer__dialog {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: {{ block.settings.drawer_width }}px;
+    height: 100%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: none;
+    background: {{ block.settings.background_color }};
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+    z-index: 10001;
+  }
+
+  .simple-cart-drawer__dialog[open] {
+    transform: translateX(100%);
+  }
+
+  .simple-cart-drawer__dialog[open].is-open {
+    transform: translateX(0);
+  }
+
+  .simple-cart-drawer__dialog::backdrop {
+    background: rgba(0, 0, 0, 0);
+    transition: background 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .simple-cart-drawer__dialog[open].is-open::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  /* Closing animation */
+  .simple-cart-drawer__dialog.is-closing {
+    transform: translateX(100%);
+  }
+
+  .simple-cart-drawer__dialog.is-closing::backdrop {
+    opacity: 0;
+  }
+
+  .simple-cart-drawer__dialog.is-closing .simple-cart-drawer__inner {
+    opacity: 0;
+    transform: translateX(20px);
+    transition-delay: 0s;
+  }
+
+  /* Inner content with opening animation */
+  .simple-cart-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: {{ block.settings.text_color }};
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    transition-delay: 0.1s;
+  }
+
+  .simple-cart-drawer__dialog[open].is-open .simple-cart-drawer__inner {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Header */
+  .simple-cart-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid {{ block.settings.border_color }};
+  }
+
+  .simple-cart-drawer__title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .simple-cart-drawer__count {
+    font-size: 14px;
+    font-weight: 400;
+    opacity: 0.7;
+  }
+
+  .simple-cart-drawer__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    transition: opacity 0.2s ease;
+  }
+
+  .simple-cart-drawer__close:hover {
+    opacity: 0.7;
+  }
+
+  /* Content */
+  .simple-cart-drawer__content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  .simple-cart-drawer__items {
+    padding: 0;
+  }
+
+  /* Item */
+  .simple-cart-drawer__item {
+    display: flex;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid {{ block.settings.border_color }};
+    position: relative;
+  }
+
+  .simple-cart-drawer__item.is-loading {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .simple-cart-drawer__item-image {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+  }
+
+  .simple-cart-drawer__item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .simple-cart-drawer__item-placeholder {
+    width: 100%;
+    height: 100%;
+    background: {{ block.settings.border_color }};
+    border-radius: 4px;
+  }
+
+  .simple-cart-drawer__item-details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .simple-cart-drawer__item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .simple-cart-drawer__item-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .simple-cart-drawer__item-title a {
+    color: inherit;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .simple-cart-drawer__item-title a:hover {
+    text-decoration: underline;
+  }
+
+  .simple-cart-drawer__item-price {
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .simple-cart-drawer__item-variant {
+    font-size: 12px;
+    opacity: 0.7;
+    margin: 0 0 12px 0;
+  }
+
+  .simple-cart-drawer__item-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Quantity */
+  .simple-cart-drawer__quantity {
+    display: flex;
+    align-items: center;
+    border: 1px solid {{ block.settings.border_color }};
+    border-radius: 4px;
+  }
+
+  .simple-cart-drawer__quantity-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    transition: background-color 0.2s ease;
+  }
+
+  .simple-cart-drawer__quantity-btn:hover {
+    background-color: {{ block.settings.border_color }};
+  }
+
+  .simple-cart-drawer__quantity-value {
+    min-width: 32px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .simple-cart-drawer__remove {
+    font-size: 14px;
+    color: {{ block.settings.remove_color }};
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .simple-cart-drawer__remove:hover {
+    text-decoration: underline;
+  }
+
+  /* Empty state */
+  .simple-cart-drawer__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .simple-cart-drawer__empty p {
+    font-size: 16px;
+    opacity: 0.7;
+    margin: 0 0 20px 0;
+  }
+
+  .simple-cart-drawer__continue-link {
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  /* Footer */
+  .simple-cart-drawer__footer {
+    padding: 20px 24px;
+    border-top: 1px solid {{ block.settings.border_color }};
+    background: {{ block.settings.footer_background }};
+  }
+
+  .simple-cart-drawer__subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .simple-cart-drawer__subtotal-label {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .simple-cart-drawer__subtotal-value {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .simple-cart-drawer__taxes-note {
+    font-size: 12px;
+    opacity: 0.7;
+    margin: 0 0 16px 0;
+  }
+
+  .simple-cart-drawer__checkout-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    margin-bottom: 12px;
+  }
+
+  .simple-cart-drawer__checkout-btn:hover {
+    opacity: 0.9;
+  }
+
+  .simple-cart-drawer__view-cart {
+    display: block;
+    text-align: center;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .simple-cart-drawer__view-cart:hover {
+    opacity: 0.7;
+  }
+
+  /* Loading spinner for item */
+  .simple-cart-drawer__item.is-loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid {{ block.settings.border_color }};
+    border-top-color: {{ block.settings.text_color }};
+    border-radius: 50%;
+    animation: simple-cart-spin 0.6s linear infinite;
+  }
+
+  @keyframes simple-cart-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    class SimpleCartDrawer extends HTMLElement {
+      constructor() {
+        super();
+        this.dialog = this.querySelector('#simple-cart-dialog');
+        this.closeBtn = this.querySelector('[data-close-drawer]');
+        this.cartContent = this.querySelector('[data-cart-content]');
+        this.autoOpen = this.dataset.autoOpen === 'true';
+        this.moneyFormat = window.Shopify?.currency?.active ?
+          (window.theme?.moneyFormat || '${{amount}}') : '${{amount}}';
+
+        this.bindEvents();
+        this.injectCartButton();
+        this.disableNativeDrawers();
+      }
+
+      bindEvents() {
+        // Close button
+        this.closeBtn?.addEventListener('click', () => this.close());
+
+        // Click outside to close
+        this.dialog?.addEventListener('click', (e) => {
+          if (e.target === this.dialog) {
+            this.close();
+          }
+        });
+
+        // Escape key to close
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.dialog?.open) {
+            this.close();
+          }
+        });
+
+        // Quantity buttons
+        this.addEventListener('click', (e) => {
+          const decreaseBtn = e.target.closest('[data-decrease-qty]');
+          const increaseBtn = e.target.closest('[data-increase-qty]');
+          const removeBtn = e.target.closest('[data-remove-item]');
+
+          if (decreaseBtn) {
+            this.updateQuantity(decreaseBtn.dataset.lineKey, -1);
+          } else if (increaseBtn) {
+            this.updateQuantity(increaseBtn.dataset.lineKey, 1);
+          } else if (removeBtn) {
+            this.removeItem(removeBtn.dataset.lineKey);
+          }
+        });
+
+        // Listen for various cart events (works with different themes)
+        const cartEvents = [
+          'productAddedOpenDrawer',
+          'cart:add',
+          'cart:updated',
+          'ajaxProduct:added'
+        ];
+
+        cartEvents.forEach(eventName => {
+          document.addEventListener(eventName, () => {
+            if (this.autoOpen) {
+              this.refreshCart().then(() => this.open());
+            }
+          });
+        });
+
+        // Also listen for form submissions on add-to-cart forms
+        this.observeAddToCartForms();
+      }
+
+      observeAddToCartForms() {
+        const self = this;
+
+        // Intercept form submissions
+        document.addEventListener('submit', (e) => {
+          const form = e.target;
+          if (form.action?.includes('/cart/add')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+
+            self.addToCart(form);
+          }
+        }, true);
+
+        // Intercept AJAX add to cart (for themes using JS)
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options) {
+          const result = originalFetch.apply(this, arguments);
+
+          if (url && url.toString().includes('/cart/add')) {
+            result.then(() => {
+              setTimeout(() => {
+                self.refreshCart().then(() => self.open());
+              }, 100);
+            });
+          }
+
+          return result;
+        };
+
+        // Intercept XMLHttpRequest (older themes)
+        const originalXHROpen = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function(method, url) {
+          this._url = url;
+          return originalXHROpen.apply(this, arguments);
+        };
+
+        const originalXHRSend = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function(body) {
+          if (this._url && this._url.includes('/cart/add')) {
+            this.addEventListener('load', () => {
+              setTimeout(() => {
+                self.refreshCart().then(() => self.open());
+              }, 100);
+            });
+          }
+          return originalXHRSend.apply(this, arguments);
+        };
+      }
+
+      injectCartButton() {
+        const self = this;
+
+        // Intercept ALL clicks on cart links using capture phase (runs BEFORE theme handlers)
+        document.addEventListener('click', (e) => {
+          const link = e.target.closest('a[href*="/cart"], button[data-cart], [data-cart-trigger], .cart-icon, .header-cart, [class*="cart-icon"], [class*="cart-link"]');
+
+          if (!link) return;
+
+          // Skip if inside our drawer
+          if (link.closest('simple-cart-drawer')) return;
+
+          // Skip checkout links
+          if (link.href && link.href.includes('checkout')) return;
+
+          // Skip "view cart" type links that explicitly go to cart page
+          if (link.href && link.href.endsWith('/cart') && link.textContent.toLowerCase().includes('view')) return;
+
+          // Block everything else and open our drawer
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          self.open();
+
+        }, true); // TRUE = capture phase, runs before other handlers
+      }
+
+      disableNativeDrawers() {
+        // Common native cart drawer selectors
+        const nativeDrawerSelectors = [
+          'cart-drawer:not(simple-cart-drawer)',
+          '#cart-drawer',
+          '#CartDrawer',
+          '.drawer--cart',
+          '[data-cart-drawer]',
+          '.cart-drawer-container',
+          '.mini-cart',
+          '.side-cart',
+          '#sidebar-cart',
+          '.cart-flyout',
+          '#cart-flyout',
+          'cart-notification',
+          '.cart-notification'
+        ];
+
+        // Remove native drawers from DOM
+        nativeDrawerSelectors.forEach(selector => {
+          document.querySelectorAll(selector).forEach(el => {
+            if (!el.closest('simple-cart-drawer')) {
+              el.remove();
+            }
+          });
+        });
+
+        // Override native cart drawer open functions
+        if (window.Shopify && window.Shopify.theme) {
+          // Dawn theme
+          if (typeof window.CartDrawer !== 'undefined') {
+            window.CartDrawer.prototype.open = () => this.open();
+          }
+        }
+
+        // Intercept cart-drawer custom element
+        if (customElements.get('cart-drawer')) {
+          const originalCartDrawer = customElements.get('cart-drawer');
+          class DisabledCartDrawer extends originalCartDrawer {
+            open() { document.querySelector('simple-cart-drawer')?.open(); }
+            show() { document.querySelector('simple-cart-drawer')?.open(); }
+          }
+          // Note: can't redefine, but we removed elements above
+        }
+
+        // Block common cart drawer triggers
+        const self = this;
+        document.addEventListener('click', (e) => {
+          const trigger = e.target.closest('[data-cart-drawer-trigger], [data-open-cart], .js-cart-drawer-trigger, .cart-drawer-trigger, [aria-controls*="cart"], [data-drawer-toggle*="cart"]');
+          if (trigger && !trigger.closest('simple-cart-drawer')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            self.open();
+          }
+        }, true);
+
+        // Block programmatic navigation to /cart
+        const originalPushState = history.pushState;
+        history.pushState = function(state, title, url) {
+          if (url && url.toString().includes('/cart') && !url.toString().includes('checkout')) {
+            self.open();
+            return;
+          }
+          return originalPushState.apply(history, arguments);
+        };
+
+        const originalReplaceState = history.replaceState;
+        history.replaceState = function(state, title, url) {
+          if (url && url.toString().includes('/cart') && !url.toString().includes('checkout')) {
+            self.open();
+            return;
+          }
+          return originalReplaceState.apply(history, arguments);
+        };
+
+        // Intercept add-to-cart button clicks
+        document.addEventListener('click', (e) => {
+          const addBtn = e.target.closest('[type="submit"][name="add"], .add-to-cart, .product-form__submit, [data-add-to-cart], .btn-add-to-cart, button[name="add"], .shopify-payment-button__button--unbranded');
+
+          if (addBtn && !addBtn.closest('simple-cart-drawer')) {
+            const form = addBtn.closest('form[action*="/cart/add"]');
+            if (form) {
+              e.preventDefault();
+              e.stopPropagation();
+              e.stopImmediatePropagation();
+
+              self.addToCart(form);
+            }
+          }
+        }, true);
+
+        // Intercept fetch requests to cart page (some themes use AJAX)
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options) {
+          // Let cart API calls through, just intercept page navigation
+          return originalFetch.apply(this, arguments);
+        };
+
+        console.log('[Cart Drawer Extension] Native cart drawers disabled');
+      }
+
+      open() {
+        if (!this.dialog) return;
+
+        this.dialog.showModal();
+        document.body.style.overflow = 'hidden';
+
+        // Запускаем анимацию открытия в следующем кадре
+        requestAnimationFrame(() => {
+          this.dialog.classList.add('is-open');
+        });
+      }
+
+      close() {
+        if (!this.dialog) return;
+
+        // Убираем класс открытия и добавляем закрытия
+        this.dialog.classList.remove('is-open');
+        this.dialog.classList.add('is-closing');
+
+        // Ждём завершения анимации перед закрытием
+        setTimeout(() => {
+          this.dialog.close();
+          this.dialog.classList.remove('is-closing');
+          document.body.style.overflow = '';
+        }, 400);
+      }
+
+      formatMoney(cents) {
+        const amount = (cents / 100).toFixed(2);
+        return this.moneyFormat
+          .replace('{{amount}}', amount)
+          .replace('{{amount_no_decimals}}', Math.floor(cents / 100))
+          .replace('{{amount_with_comma_separator}}', amount.replace('.', ','));
+      }
+
+      async updateQuantity(lineKey, change) {
+        const item = this.querySelector(`[data-line-key="${lineKey}"]`);
+        const quantityEl = item?.querySelector('[data-quantity-value]');
+        const currentQty = parseInt(quantityEl?.textContent || '1', 10);
+        const newQty = Math.max(0, currentQty + change);
+
+        if (newQty === 0) {
+          return this.removeItem(lineKey);
+        }
+
+        item?.classList.add('is-loading');
+
+        try {
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: lineKey, quantity: newQty }),
+          });
+
+          if (response.ok) {
+            const cart = await response.json();
+            this.updateCartUI(cart);
+          }
+        } catch (error) {
+          console.error('Error updating quantity:', error);
+        } finally {
+          item?.classList.remove('is-loading');
+        }
+      }
+
+      async removeItem(lineKey) {
+        const item = this.querySelector(`[data-line-key="${lineKey}"]`);
+        item?.classList.add('is-loading');
+
+        try {
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: lineKey, quantity: 0 }),
+          });
+
+          if (response.ok) {
+            const cart = await response.json();
+            item?.remove();
+            this.updateCartUI(cart);
+          }
+        } catch (error) {
+          console.error('Error removing item:', error);
+        }
+      }
+
+      async addToCart(form) {
+        try {
+          const formData = new FormData(form);
+          const data = {};
+
+          // Convert FormData to object
+          for (let [key, value] of formData.entries()) {
+            data[key] = value;
+          }
+
+          // Ensure we have required fields
+          if (!data.id && formData.get('id')) {
+            data.id = formData.get('id');
+          }
+
+          if (!data.quantity) {
+            data.quantity = 1;
+          }
+
+          console.log('[Cart Drawer] Adding to cart:', data);
+
+          const response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            console.error('[Cart Drawer] Add to cart failed:', errorData);
+            alert(errorData.description || 'Could not add to cart');
+            return;
+          }
+
+          const result = await response.json();
+          console.log('[Cart Drawer] Added to cart:', result);
+
+          await this.refreshCart();
+          this.open();
+
+        } catch (error) {
+          console.error('[Cart Drawer] Add to cart error:', error);
+        }
+      }
+
+      async refreshCart() {
+        try {
+          const response = await fetch('/cart.js');
+          const cart = await response.json();
+          this.updateCartUI(cart);
+          this.renderCartItems(cart);
+        } catch (error) {
+          console.error('Error refreshing cart:', error);
+        }
+      }
+
+      updateCartUI(cart) {
+        // Update drawer count
+        const drawerCount = this.querySelector('[data-cart-count]');
+        if (drawerCount) {
+          drawerCount.textContent = cart.item_count;
+        }
+
+        // Update subtotal
+        const subtotalEl = this.querySelector('[data-cart-subtotal]');
+        if (subtotalEl) {
+          subtotalEl.textContent = this.formatMoney(cart.total_price);
+        }
+
+        // Update individual items
+        cart.items.forEach((item) => {
+          const itemEl = this.querySelector(`[data-line-key="${item.key}"]`);
+          if (itemEl) {
+            const priceEl = itemEl.querySelector('.simple-cart-drawer__item-price');
+            const qtyEl = itemEl.querySelector('[data-quantity-value]');
+            if (priceEl) priceEl.textContent = this.formatMoney(item.final_line_price);
+            if (qtyEl) qtyEl.textContent = item.quantity;
+          }
+        });
+
+        // Show/hide empty state
+        const footer = this.querySelector('.simple-cart-drawer__footer');
+        const itemsContainer = this.querySelector('.simple-cart-drawer__items');
+        const content = this.querySelector('[data-cart-content]');
+
+        if (cart.item_count === 0) {
+          if (footer) footer.style.display = 'none';
+          if (itemsContainer) itemsContainer.style.display = 'none';
+          if (content && !content.querySelector('.simple-cart-drawer__empty')) {
+            content.innerHTML = `
+              <div class="simple-cart-drawer__empty">
+                <p>Your cart is currently empty.</p>
+                <a href="/collections/all" class="simple-cart-drawer__continue-link">Continue shopping</a>
+              </div>
+            `;
+          }
+        } else {
+          if (footer) footer.style.display = '';
+          if (itemsContainer) itemsContainer.style.display = '';
+        }
+
+        // Try to update theme's cart count
+        this.updateThemeCartCount(cart.item_count);
+      }
+
+      updateThemeCartCount(count) {
+        // Common selectors for cart count in various themes
+        const selectors = [
+          '.cart-count',
+          '.cart-count-bubble',
+          '[data-cart-count]',
+          '.cart-item-count',
+          '.header-cart-count',
+          '.cart__count'
+        ];
+
+        selectors.forEach(selector => {
+          document.querySelectorAll(selector).forEach(el => {
+            if (!el.closest('simple-cart-drawer')) {
+              el.textContent = count;
+              el.style.display = count > 0 ? '' : 'none';
+            }
+          });
+        });
+      }
+
+      renderCartItems(cart) {
+        const itemsContainer = this.querySelector('[data-cart-items]');
+        if (!itemsContainer) return;
+
+        if (cart.item_count === 0) {
+          itemsContainer.innerHTML = '';
+          return;
+        }
+
+        itemsContainer.innerHTML = cart.items
+          .map((item) => `
+            <div class="simple-cart-drawer__item" data-line-item data-line-key="${item.key}">
+              <div class="simple-cart-drawer__item-image">
+                ${item.image ? `
+                  <img src="${item.image.replace(/\.(jpg|jpeg|png|gif|webp)/, '_100x.$1')}"
+                       alt="${this.escapeHtml(item.title)}" width="80" height="80" loading="lazy">
+                ` : '<div class="simple-cart-drawer__item-placeholder"></div>'}
+              </div>
+              <div class="simple-cart-drawer__item-details">
+                <div class="simple-cart-drawer__item-header">
+                  <h3 class="simple-cart-drawer__item-title">
+                    <a href="${item.url}">${this.escapeHtml(item.product_title)}</a>
+                  </h3>
+                  <span class="simple-cart-drawer__item-price">${this.formatMoney(item.final_line_price)}</span>
+                </div>
+                ${item.variant_title && item.variant_title !== 'Default Title' ?
+                  `<p class="simple-cart-drawer__item-variant">${this.escapeHtml(item.variant_title)}</p>` : ''}
+                <div class="simple-cart-drawer__item-actions">
+                  <div class="simple-cart-drawer__quantity">
+                    <button type="button" class="simple-cart-drawer__quantity-btn" data-decrease-qty data-line-key="${item.key}">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="4" y1="8" x2="12" y2="8"></line>
+                      </svg>
+                    </button>
+                    <span class="simple-cart-drawer__quantity-value" data-quantity-value>${item.quantity}</span>
+                    <button type="button" class="simple-cart-drawer__quantity-btn" data-increase-qty data-line-key="${item.key}">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="8" y1="4" x2="8" y2="12"></line>
+                        <line x1="4" y1="8" x2="12" y2="8"></line>
+                      </svg>
+                    </button>
+                  </div>
+                  <button type="button" class="simple-cart-drawer__remove" data-remove-item data-line-key="${item.key}">Remove</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+      }
+
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+    }
+
+    if (!customElements.get('simple-cart-drawer')) {
+      customElements.define('simple-cart-drawer', SimpleCartDrawer);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Cart Drawer",
+  "target": "body",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_open",
+      "label": "Auto-open when product added",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Texts"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Shopping Cart"
+    },
+    {
+      "type": "text",
+      "id": "subtotal_text",
+      "label": "Subtotal text",
+      "default": "Subtotal"
+    },
+    {
+      "type": "text",
+      "id": "taxes_text",
+      "label": "Taxes text",
+      "default": "Taxes and shipping calculated at checkout"
+    },
+    {
+      "type": "text",
+      "id": "checkout_text",
+      "label": "Checkout button text",
+      "default": "Checkout"
+    },
+    {
+      "type": "text",
+      "id": "view_cart_text",
+      "label": "View cart text",
+      "default": "View cart"
+    },
+    {
+      "type": "text",
+      "id": "remove_text",
+      "label": "Remove text",
+      "default": "Remove"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty cart text",
+      "default": "Your cart is currently empty."
+    },
+    {
+      "type": "text",
+      "id": "continue_text",
+      "label": "Continue shopping text",
+      "default": "Continue shopping"
+    },
+    {
+      "type": "header",
+      "content": "Styling"
+    },
+    {
+      "type": "range",
+      "id": "drawer_width",
+      "label": "Drawer width",
+      "min": 320,
+      "max": 500,
+      "step": 10,
+      "default": 420,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "color",
+      "id": "footer_background",
+      "label": "Footer background",
+      "default": "#fafafa"
+    },
+    {
+      "type": "color",
+      "id": "checkout_bg_color",
+      "label": "Checkout button color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "checkout_text_color",
+      "label": "Checkout text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "remove_color",
+      "label": "Remove link color",
+      "default": "#dc2626"
+    }
+  ]
+}
+{% endschema %}

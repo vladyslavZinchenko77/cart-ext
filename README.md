@@ -1,1 +1,1 @@
-# boyzsh-cart-drawer
+# cart-drawer-extension
