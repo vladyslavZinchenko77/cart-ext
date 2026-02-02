@@ -8,6 +8,7 @@
 <simple-cart-drawer
   class="simple-cart-drawer"
   data-auto-open="{{ block.settings.auto_open }}"
+  data-money-format="{{ shop.money_format | escape }}"
   style="
     --cart-drawer-width: {{ block.settings.drawer_width }}px;
     --cart-drawer-bg: {{ block.settings.background_color }};
@@ -24,10 +25,6 @@
     aria-labelledby="simple-cart-heading"
   >
     <div class="simple-cart-drawer__inner">
-      <!-- Debug Banner -->
-      <div style="background: linear-gradient(90deg, #6366f1, #8b5cf6); color: white; padding: 8px 16px; font-size: 12px; font-weight: 600; text-align: center;">
-        Cart Drawer Extension by Bystrov Agency
-      </div>
       <!-- Header -->
       <div class="simple-cart-drawer__header">
         <h2
@@ -231,8 +228,7 @@
         this.closeBtn = this.querySelector('[data-close-drawer]');
         this.cartContent = this.querySelector('[data-cart-content]');
         this.autoOpen = this.dataset.autoOpen === 'true';
-        this.moneyFormat = window.Shopify?.currency?.active ?
-          (window.theme?.moneyFormat || '${{amount}}') : '${{amount}}';
+        this.moneyFormat = window.theme?.moneyFormat || window.Shopify?.money_format || '{{amount}}';
 
         // SVG Icons
         this.icons = {
@@ -507,11 +503,22 @@
       }
 
       formatMoney(cents) {
+        // Use Shopify's built-in formatter if available
+        if (window.Shopify?.formatMoney) {
+          return window.Shopify.formatMoney(cents, this.moneyFormat);
+        }
+
+        // Fallback formatting
         const amount = (cents / 100).toFixed(2);
-        return this.moneyFormat
-          .replace('{{amount}}', amount)
-          .replace('{{amount_no_decimals}}', Math.floor(cents / 100))
-          .replace('{{amount_with_comma_separator}}', amount.replace('.', ','));
+        const amountWithComma = amount.replace('.', ',');
+        const amountNoDecimals = Math.floor(cents / 100).toString();
+
+        let formatted = this.moneyFormat;
+        formatted = formatted.replace(/\{\{\s*amount_with_comma_separator\s*\}\}/g, amountWithComma);
+        formatted = formatted.replace(/\{\{\s*amount_no_decimals\s*\}\}/g, amountNoDecimals);
+        formatted = formatted.replace(/\{\{\s*amount\s*\}\}/g, amount);
+
+        return formatted;
       }
 
       async updateQuantity(lineKey, change) {
