@@ -31,7 +31,9 @@ cart-notification,
   bottom: 0;
   width: 100%;
   max-width: var(--cart-drawer-width, 420px);
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
   margin: 0 0 0 auto;
   padding: 0;
   border: none;
@@ -358,11 +360,61 @@ cart-notification,
 
 /* Footer */
 .simple-cart-drawer__footer {
-  padding: 20px 24px;
+  padding: 12px 24px;
   border-top: 1px solid var(--cart-drawer-border, #e5e5e5);
-  background: var(--cart-drawer-footer-bg, #fafafa);
 }
 
+/* Discount Code Section */
+.simple-cart-drawer__discount-section {
+  margin-bottom: 16px;
+}
+
+.simple-cart-drawer__discount-label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--cart-drawer-text, #333333);
+}
+
+.simple-cart-drawer__discount-form {
+  display: flex;
+  gap: 8px;
+}
+
+.simple-cart-drawer__discount-input {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 14px;
+  border: 1px solid #2196F3;
+  border-radius: 0;
+  background: #ffffff;
+  color: var(--cart-drawer-text, #333333);
+  outline: none;
+}
+
+.simple-cart-drawer__discount-input::placeholder {
+  color: #999999;
+}
+
+.simple-cart-drawer__discount-btn {
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2196F3;
+  background: #ffffff;
+  border: 1px solid #2196F3;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.simple-cart-drawer__discount-btn:hover {
+  background-color: #2196F3;
+  color: #ffffff;
+}
+
+/* Subtotal */
 .simple-cart-drawer__subtotal {
   display: flex;
   justify-content: space-between;
@@ -372,25 +424,30 @@ cart-notification,
 
 .simple-cart-drawer__subtotal-label {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--cart-drawer-text, #333333);
 }
 
 .simple-cart-drawer__subtotal-value {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--cart-drawer-text, #333333);
 }
 
-.simple-cart-drawer__taxes-note {
-  font-size: 12px;
-  opacity: 0.7;
-  margin: 0 0 16px 0;
+/* Savings */
+.simple-cart-drawer__savings {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4CAF50;
+  margin-bottom: 16px;
 }
 
+/* Checkout Button */
 .simple-cart-drawer__checkout-btn {
   display: block;
   width: 100%;
-  padding: 14px 20px;
-  font-size: 14px;
+  padding: 16px 20px;
+  font-size: 16px;
   font-weight: 500;
   text-align: center;
   text-decoration: none;
@@ -399,12 +456,47 @@ cart-notification,
   cursor: pointer;
   transition: opacity 0.2s ease;
   margin-bottom: 12px;
-  background-color: var(--cart-drawer-checkout-bg, #000000);
+  background-color: var(--cart-drawer-checkout-bg, #1a1a1a);
   color: var(--cart-drawer-checkout-text, #ffffff);
 }
 
 .simple-cart-drawer__checkout-btn:hover {
   opacity: 0.9;
+}
+
+/* PayPal Button */
+.simple-cart-drawer__paypal-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  background-color: #FFC439;
+  color: #003087;
+}
+
+.simple-cart-drawer__paypal-btn:hover {
+  opacity: 0.9;
+}
+
+.simple-cart-drawer__paypal-logo {
+  font-size: 18px;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.simple-cart-drawer__paypal-logo .paypal-pay {
+  color: #003087;
+}
+
+.simple-cart-drawer__paypal-logo .paypal-pal {
+  color: #0070BA;
 }
 
 .simple-cart-drawer__view-cart {

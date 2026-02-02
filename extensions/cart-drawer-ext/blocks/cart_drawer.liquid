@@ -194,9 +194,30 @@
       <!-- Footer -->
       {% if cart.item_count > 0 %}
         <div class="simple-cart-drawer__footer">
+          <!-- Discount Code Section -->
+          <div class="simple-cart-drawer__discount-section">
+            <label class="simple-cart-drawer__discount-label">Discount code</label>
+            <div class="simple-cart-drawer__discount-form">
+              <input
+                type="text"
+                class="simple-cart-drawer__discount-input"
+                placeholder="Enter discount code"
+                data-discount-input
+              >
+              <button
+                type="button"
+                class="simple-cart-drawer__discount-btn"
+                data-apply-discount
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+
+          <!-- Subtotal -->
           <div class="simple-cart-drawer__subtotal">
             <span class="simple-cart-drawer__subtotal-label">
-              {{ block.settings.subtotal_text | default: 'Subtotal' }}
+              Estimated subtotal
             </span>
             <span
               class="simple-cart-drawer__subtotal-value"
@@ -205,21 +226,30 @@
               {{ cart.total_price | money }}
             </span>
           </div>
-          <p class="simple-cart-drawer__taxes-note">
-            {{ block.settings.taxes_text | default: 'Taxes and shipping calculated at checkout' }}
-          </p>
+
+          <!-- Savings -->
+          <div class="simple-cart-drawer__savings" data-cart-savings>
+            You saved €36.37 (48% OFF)
+          </div>
+
+          <!-- Checkout Button -->
           <a
             href="{{ routes.cart_url | append: '/checkout' }}"
             class="simple-cart-drawer__checkout-btn"
           >
-            {{ block.settings.checkout_text | default: 'Checkout' }}
+            Check out
           </a>
-          <a
-            href="{{ routes.cart_url }}"
-            class="simple-cart-drawer__view-cart"
+
+          <!-- PayPal Button -->
+          <button
+            type="button"
+            class="simple-cart-drawer__paypal-btn"
+            data-paypal-button
           >
-            {{ block.settings.view_cart_text | default: 'View cart' }}
-          </a>
+            <span class="simple-cart-drawer__paypal-logo">
+              <span class="paypal-pay">Pay</span><span class="paypal-pal">Pal</span>
+            </span>
+          </button>
         </div>
       {% endif %}
     </div>
