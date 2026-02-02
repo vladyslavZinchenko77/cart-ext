@@ -228,7 +228,7 @@
         this.closeBtn = this.querySelector('[data-close-drawer]');
         this.cartContent = this.querySelector('[data-cart-content]');
         this.autoOpen = this.dataset.autoOpen === 'true';
-        this.moneyFormat = window.theme?.moneyFormat || window.Shopify?.money_format || '{{amount}}';
+        this.moneyFormat = this.dataset.moneyFormat || '{{amount}}';
 
         // SVG Icons
         this.icons = {
