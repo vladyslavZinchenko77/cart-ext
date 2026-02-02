@@ -70,10 +70,17 @@
             data-cart-items
           >
             {% for item in cart.items %}
+              {% assign is_limit = false %}
+              {% for tag in item.product.tags %}
+                {% if tag == 'limit' %}
+                  {% assign is_limit = true %}
+                {% endif %}
+              {% endfor %}
               <div
                 class="simple-cart-drawer__item"
                 data-line-item
                 data-line-key="{{ item.key }}"
+                data-is-limit="{{ is_limit }}"
               >
                 <div class="simple-cart-drawer__item-image">
                   {% if item.image %}
@@ -121,7 +128,7 @@
                   </div>
 
                   <div class="simple-cart-drawer__item-actions">
-                    <div class="simple-cart-drawer__quantity">
+                    <div class="simple-cart-drawer__quantity{% if is_limit %} hidden{% endif %}">
                       <button
                         type="button"
                         class="simple-cart-drawer__quantity-btn"
@@ -219,6 +226,7 @@
   </dialog>
 </simple-cart-drawer>
 
+{% comment %}theme-check-disable UndefinedObject{% endcomment %}
 <script>
   (function() {
     class SimpleCartDrawer extends HTMLElement {
@@ -228,7 +236,10 @@
         this.closeBtn = this.querySelector('[data-close-drawer]');
         this.cartContent = this.querySelector('[data-cart-content]');
         this.autoOpen = this.dataset.autoOpen === 'true';
-        this.moneyFormat = this.dataset.moneyFormat || '{{amount}}';
+        this.moneyFormat = this.dataset.moneyFormat || '{% raw %}{{amount}}{% endraw %}';
+
+        // Store limit items info (product_id -> isLimit)
+        this.limitItems = new Map();
 
         // SVG Icons
         this.icons = {
@@ -240,6 +251,7 @@
         this.bindEvents();
         this.injectCartButton();
         this.disableNativeDrawers();
+        this.initLimitItems();
       }
 
       bindEvents() {
@@ -371,6 +383,43 @@
           self.open();
 
         }, true); // TRUE = capture phase, runs before other handlers
+      }
+
+      initLimitItems() {
+        // Collect limit info from initial render (data-is-limit attributes)
+        this.querySelectorAll('[data-line-item]').forEach(item => {
+          const lineKey = item.dataset.lineKey;
+          const isLimit = item.dataset.isLimit === 'true';
+          if (lineKey) {
+            this.limitItems.set(lineKey, isLimit);
+          }
+        });
+      }
+
+      async fetchLimitInfoForNewItems(items) {
+        // Find items that are not in limitItems map
+        const newItems = items.filter(item => !this.limitItems.has(item.key));
+
+        if (newItems.length === 0) return;
+
+        // Fetch product info for new items to check for limit tag
+        const fetchPromises = newItems.map(async (item) => {
+          try {
+            const response = await fetch(`/products/${item.handle}.js`);
+            if (response.ok) {
+              const product = await response.json();
+              const isLimit = product.tags && product.tags.includes('limit');
+              this.limitItems.set(item.key, isLimit);
+            } else {
+              this.limitItems.set(item.key, false);
+            }
+          } catch (error) {
+            console.error('Error fetching product info:', error);
+            this.limitItems.set(item.key, false);
+          }
+        });
+
+        await Promise.all(fetchPromises);
       }
 
       disableNativeDrawers() {
@@ -625,7 +674,7 @@
           const response = await fetch('/cart.js');
           const cart = await response.json();
           this.updateCartUI(cart);
-          this.renderCartItems(cart);
+          await this.renderCartItems(cart);
         } catch (error) {
           console.error('Error refreshing cart:', error);
         }
@@ -701,7 +750,7 @@
         });
       }
 
-      renderCartItems(cart) {
+      async renderCartItems(cart) {
         const itemsContainer = this.querySelector('[data-cart-items]');
         if (!itemsContainer) return;
 
@@ -710,11 +759,15 @@
           return;
         }
 
+        // Check for new items that need limit info
+        await this.fetchLimitInfoForNewItems(cart.items);
+
         itemsContainer.innerHTML = cart.items
           .map((item) => {
             const hasDiscount = item.original_line_price > item.final_line_price;
+            const isLimit = this.limitItems.get(item.key) || false;
             return `
-            <div class="simple-cart-drawer__item" data-line-item data-line-key="${item.key}">
+            <div class="simple-cart-drawer__item" data-line-item data-line-key="${item.key}" data-is-limit="${isLimit}">
               <div class="simple-cart-drawer__item-image">
                 ${item.image ? `
                   <img src="${item.image.replace(/\.(jpg|jpeg|png|gif|webp)/, '_200x.$1')}"
@@ -739,7 +792,7 @@
                   </button>
                 </div>
                 <div class="simple-cart-drawer__item-actions">
-                  <div class="simple-cart-drawer__quantity">
+                  <div class="simple-cart-drawer__quantity${isLimit ? ' hidden' : ''}">
                     <button type="button" class="simple-cart-drawer__quantity-btn" data-decrease-qty data-line-key="${item.key}">
                       ${this.icons.minus}
                     </button>

@@ -281,6 +281,10 @@ cart-notification,
   border: 1px solid var(--cart-drawer-border, #e5e5e5);
 }
 
+.simple-cart-drawer__quantity.hidden {
+  display: none !important;
+}
+
 .simple-cart-drawer__quantity-btn {
   display: flex;
   align-items: center;
