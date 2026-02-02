@@ -1,5 +1,12 @@
 /* Cart Drawer Styles */
 
+/* Static brand colors (not configurable) */
+:root {
+  --cart-drawer-paypal-bg: #FFC439;
+  --cart-drawer-paypal-text: #003087;
+  --cart-drawer-paypal-text-alt: #0070BA;
+}
+
 /* Hide native theme cart drawers */
 cart-drawer:not(simple-cart-drawer),
 #cart-drawer:not(.simple-cart-drawer__dialog),
@@ -386,7 +393,7 @@ cart-notification,
   flex: 1;
   padding: 12px 14px;
   font-size: 14px;
-  border: 1px solid #2196F3;
+  border: 1px solid var(--cart-drawer-accent, #2196F3);
   border-radius: 0;
   background: #ffffff;
   color: var(--cart-drawer-text, #333333);
@@ -394,23 +401,23 @@ cart-notification,
 }
 
 .simple-cart-drawer__discount-input::placeholder {
-  color: #999999;
+  color: var(--cart-drawer-placeholder, #999999);
 }
 
 .simple-cart-drawer__discount-btn {
   padding: 12px 24px;
   font-size: 14px;
   font-weight: 500;
-  color: #2196F3;
+  color: var(--cart-drawer-accent, #2196F3);
   background: #ffffff;
-  border: 1px solid #2196F3;
+  border: 1px solid var(--cart-drawer-accent, #2196F3);
   border-radius: 0;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .simple-cart-drawer__discount-btn:hover {
-  background-color: #2196F3;
+  background-color: var(--cart-drawer-accent, #2196F3);
   color: #ffffff;
 }
 
@@ -438,7 +445,7 @@ cart-notification,
 .simple-cart-drawer__savings {
   font-size: 14px;
   font-weight: 500;
-  color: #4CAF50;
+  color: var(--cart-drawer-savings, #4CAF50);
   margin-bottom: 16px;
 }
 
@@ -477,8 +484,8 @@ cart-notification,
   border-radius: 4px;
   cursor: pointer;
   transition: opacity 0.2s ease;
-  background-color: #FFC439;
-  color: #003087;
+  background-color: var(--cart-drawer-paypal-bg, #FFC439);
+  color: var(--cart-drawer-paypal-text, #003087);
 }
 
 .simple-cart-drawer__paypal-btn:hover {
@@ -492,11 +499,11 @@ cart-notification,
 }
 
 .simple-cart-drawer__paypal-logo .paypal-pay {
-  color: #003087;
+  color: var(--cart-drawer-paypal-text, #003087);
 }
 
 .simple-cart-drawer__paypal-logo .paypal-pal {
-  color: #0070BA;
+  color: var(--cart-drawer-paypal-text-alt, #0070BA);
 }
 
 .simple-cart-drawer__view-cart {
