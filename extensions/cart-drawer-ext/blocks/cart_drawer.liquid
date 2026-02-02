@@ -34,13 +34,7 @@
           id="simple-cart-heading"
           class="simple-cart-drawer__title"
         >
-          {{ block.settings.title | default: 'Shopping Cart' }}
-          <span
-            class="simple-cart-drawer__count"
-            data-cart-count
-          >
-            {{ cart.item_count }}
-          </span>
+          {{ block.settings.title | default: 'Your cart' }}
         </h2>
         <button
           type="button"
@@ -789,7 +783,7 @@
       "type": "text",
       "id": "title",
       "label": "Title",
-      "default": "Shopping Cart"
+      "default": "Your cart"
     },
     {
       "type": "text",
