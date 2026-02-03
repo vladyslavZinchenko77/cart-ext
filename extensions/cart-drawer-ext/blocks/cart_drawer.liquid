@@ -198,6 +198,7 @@
       {% if cart.item_count > 0 %}
         <div class="simple-cart-drawer__footer">
           <!-- Discount Code Section -->
+          {% if block.settings.show_discount_code %}
           <div class="simple-cart-drawer__discount-section" data-discount-section>
             <label class="simple-cart-drawer__discount-label">Discount code</label>
             <div class="simple-cart-drawer__discount-form">
@@ -230,6 +231,7 @@
               {%- endfor -%}
             </div>
           {%- endif -%}
+          {% endif %}
 
           <!-- Subtotal -->
           <div class="simple-cart-drawer__subtotal">
@@ -1082,6 +1084,12 @@
       "type": "checkbox",
       "id": "auto_open",
       "label": "Auto-open when product added",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount_code",
+      "label": "Show discount code",
       "default": true
     },
     {
