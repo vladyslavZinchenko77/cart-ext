@@ -84,6 +84,7 @@
           data-shipping-labels="{{ fs_labels }}"
           data-shipping-message="{{ block.settings.shipping_message | escape }}"
           data-shipping-success="{{ block.settings.shipping_success_message | escape }}"
+          data-fill-color="{{ block.settings.shipping_bar_fill_color }}"
           style="--shipping-bar-bg: {{ block.settings.shipping_bar_color }}; --shipping-bar-fill: {{ block.settings.shipping_bar_fill_color }};"
         >
           <div class="simple-cart-drawer__free-shipping-track">
@@ -101,7 +102,7 @@
                 {% assign fill = 0 %}
               {% endif %}
               <div class="simple-cart-drawer__free-shipping-segment">
-                <div class="simple-cart-drawer__free-shipping-segment-fill" style="width: {{ fill }}%;"></div>
+                <div class="simple-cart-drawer__free-shipping-segment-fill" style="width: {{ fill }}%; background-color: {{ block.settings.shipping_bar_fill_color }}; height: 12px; display: block; position: relative; z-index: 1;"></div>
               </div>
               {% assign prev_threshold = threshold %}
             {% endfor %}
@@ -112,8 +113,7 @@
               {% assign label_key = 'shipping_section_' | append: i | append: '_label' %}
               {% assign threshold_val = block.settings[threshold_key] | plus: 0 %}
               {% assign label_val = block.settings[label_key] %}
-              {% assign threshold_dollars = threshold_val | divided_by: 100 %}
-              <span class="simple-cart-drawer__free-shipping-label">${{ threshold_dollars }} - {{ label_val }}</span>
+              <span class="simple-cart-drawer__free-shipping-label">{{ threshold_val | money }} - {{ label_val }}</span>
             {% endfor %}
           </div>
         </div>
@@ -126,22 +126,14 @@
             {% assign label_val = block.settings[label_key] %}
             {% if fs_total < threshold_val and next_found == false %}
               {% assign remaining_cents = threshold_val | minus: fs_total %}
-              {% assign remaining_dollars = remaining_cents | divided_by: 100 %}
-              {% assign remaining_remainder = remaining_cents | modulo: 100 %}
-              {% assign msg = block.settings.shipping_message | replace: '##value##', '$__DOLLARS__.__CENTS__' | replace: '##label##', label_val %}
-              {% assign msg = msg | replace: '__DOLLARS__', remaining_dollars %}
-              {% if remaining_remainder < 10 %}
-                {% assign padded_cents = '0' | append: remaining_remainder %}
-              {% else %}
-                {% assign padded_cents = remaining_remainder %}
-              {% endif %}
-              {% assign msg = msg | replace: '__CENTS__', padded_cents %}
+              {% assign formatted_remaining = remaining_cents | money %}
+              {% assign msg = block.settings.shipping_message | replace: '##value##', formatted_remaining | replace: '##label##', label_val %}
               {{ msg }}
               {% assign next_found = true %}
             {% endif %}
           {% endfor %}
           {% if next_found == false %}
-            {{ block.settings.shipping_success_message }}
+            <strong>{{ block.settings.shipping_success_message }}</strong>
           {% endif %}
         </div>
       {% endif %}
@@ -680,7 +672,7 @@
         console.log('[Cart Drawer Extension] Native cart drawers disabled');
       }
 
-      open() {
+      async open() {
         if (!this.dialog) return;
 
         this.dialog.showModal();
@@ -688,6 +680,15 @@
 
         // Load dynamic checkout buttons
         this.loadAdditionalCheckout();
+
+        // Refresh cart to update free shipping bar
+        try {
+          const response = await fetch('/cart.js');
+          const cart = await response.json();
+          this.updateFreeShipping(cart);
+        } catch (error) {
+          console.error('Error fetching cart on open:', error);
+        }
 
         // Trigger open animation on next frame
         requestAnimationFrame(() => {
@@ -884,14 +885,14 @@
           if (itemsContainer) itemsContainer.style.display = '';
         }
 
-        // Update free shipping progress bar
-        this.updateFreeShipping(cart);
-
         // Update applied discounts
         this.renderAppliedDiscounts(cart);
 
         // Update savings
         this.updateSavings(cart);
+
+        // Update free shipping progress bar
+        this.updateFreeShipping(cart);
 
         // Try to update theme's cart count
         this.updateThemeCartCount(cart.item_count);
@@ -909,6 +910,7 @@
 
         // Update segment fills
         const segments = container.querySelectorAll('.simple-cart-drawer__free-shipping-segment-fill');
+        const fillColor = container.dataset.fillColor || '#ffffff';
         let prevThreshold = 0;
 
         segments.forEach((segment, i) => {
@@ -921,7 +923,13 @@
             fill = ((total - prevThreshold) / (threshold - prevThreshold)) * 100;
           }
 
+          // Устанавливаем inline стили (работает только так!)
           segment.style.width = fill + '%';
+          segment.style.backgroundColor = fillColor;
+          segment.style.height = '12px';
+          segment.style.display = 'block';
+          segment.style.position = 'relative';
+          segment.style.zIndex = '1';
           prevThreshold = threshold;
         });
 
@@ -943,7 +951,12 @@
         } else {
           const remaining = thresholds[nextThresholdIndex] - total;
           const label = labels[nextThresholdIndex];
-          const formattedRemaining = this.formatMoney(remaining);
+          
+          // Use window.EXCHANGE if available (for multi-currency), fallback to formatMoney
+          const formattedRemaining = window.EXCHANGE && window.EXCHANGE.ex 
+            ? window.EXCHANGE.ex(remaining) 
+            : this.formatMoney(remaining);
+            
           const msg = messageTemplate
             .replace('##value##', formattedRemaining)
             .replace('##label##', label);
