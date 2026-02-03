@@ -1,6 +1,6 @@
 # Cart Drawer
 
-Кастомный cart drawer на базе Web Components (`<simple-cart-drawer>`). Рендерится как app block в `<body>`, перехватывает нативный cart drawer темы и заменяет его. Работает с любой темой без модификации её кода. Логика фич (discount code, dynamic checkout, limit tag) портирована из темы boyzsh.
+Custom cart drawer built on Web Components (`<simple-cart-drawer>`). Renders as an app block in `<body>`, hijacks the native theme cart drawer and replaces it. Works with any theme without modifying theme code. Feature logic (discount code, dynamic checkout, limit tag) ported from the boyzsh theme.
 
 ## Implemented Features
 
