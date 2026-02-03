@@ -57,27 +57,94 @@
       </div>
 
       <!-- Free Shipping Progress Bar -->
-      <div class="simple-cart-drawer__free-shipping">
-        <div class="simple-cart-drawer__free-shipping-track">
-          <div class="simple-cart-drawer__free-shipping-segment">
-            <div class="simple-cart-drawer__free-shipping-segment-fill" style="width: 100%;"></div>
+      {% if block.settings.enable_free_shipping %}
+        {% assign fs_sections = block.settings.shipping_sections_count | plus: 0 %}
+        {% assign fs_total = cart.total_price %}
+
+        {% comment %} Build thresholds and labels strings for JS {% endcomment %}
+        {% assign fs_thresholds = '' %}
+        {% assign fs_labels = '' %}
+        {% for i in (1..fs_sections) %}
+          {% assign threshold_key = 'shipping_section_' | append: i | append: '_value' %}
+          {% assign label_key = 'shipping_section_' | append: i | append: '_label' %}
+          {% assign threshold_val = block.settings[threshold_key] %}
+          {% assign label_val = block.settings[label_key] %}
+          {% if i > 1 %}
+            {% assign fs_thresholds = fs_thresholds | append: ',' %}
+            {% assign fs_labels = fs_labels | append: '|||' %}
+          {% endif %}
+          {% assign fs_thresholds = fs_thresholds | append: threshold_val %}
+          {% assign fs_labels = fs_labels | append: label_val %}
+        {% endfor %}
+
+        <div
+          class="simple-cart-drawer__free-shipping"
+          data-free-shipping
+          data-shipping-thresholds="{{ fs_thresholds }}"
+          data-shipping-labels="{{ fs_labels }}"
+          data-shipping-message="{{ block.settings.shipping_message | escape }}"
+          data-shipping-success="{{ block.settings.shipping_success_message | escape }}"
+          style="--shipping-bar-bg: {{ block.settings.shipping_bar_color }}; --shipping-bar-fill: {{ block.settings.shipping_bar_fill_color }};"
+        >
+          <div class="simple-cart-drawer__free-shipping-track">
+            {% assign prev_threshold = 0 %}
+            {% for i in (1..fs_sections) %}
+              {% assign threshold_key = 'shipping_section_' | append: i | append: '_value' %}
+              {% assign threshold = block.settings[threshold_key] | plus: 0 %}
+              {% if fs_total >= threshold %}
+                {% assign fill = 100 %}
+              {% elsif fs_total > prev_threshold %}
+                {% assign range = threshold | minus: prev_threshold %}
+                {% assign progress = fs_total | minus: prev_threshold %}
+                {% assign fill = progress | times: 100 | divided_by: range %}
+              {% else %}
+                {% assign fill = 0 %}
+              {% endif %}
+              <div class="simple-cart-drawer__free-shipping-segment">
+                <div class="simple-cart-drawer__free-shipping-segment-fill" style="width: {{ fill }}%;"></div>
+              </div>
+              {% assign prev_threshold = threshold %}
+            {% endfor %}
           </div>
-          <div class="simple-cart-drawer__free-shipping-segment">
-            <div class="simple-cart-drawer__free-shipping-segment-fill" style="width: 40%;"></div>
-          </div>
-          <div class="simple-cart-drawer__free-shipping-segment">
-            <div class="simple-cart-drawer__free-shipping-segment-fill" style="width: 0%;"></div>
+          <div class="simple-cart-drawer__free-shipping-labels">
+            {% for i in (1..fs_sections) %}
+              {% assign threshold_key = 'shipping_section_' | append: i | append: '_value' %}
+              {% assign label_key = 'shipping_section_' | append: i | append: '_label' %}
+              {% assign threshold_val = block.settings[threshold_key] | plus: 0 %}
+              {% assign label_val = block.settings[label_key] %}
+              {% assign threshold_dollars = threshold_val | divided_by: 100 %}
+              <span class="simple-cart-drawer__free-shipping-label">${{ threshold_dollars }} - {{ label_val }}</span>
+            {% endfor %}
           </div>
         </div>
-        <div class="simple-cart-drawer__free-shipping-labels">
-          <span class="simple-cart-drawer__free-shipping-label">$59 - FREE GIFT</span>
-          <span class="simple-cart-drawer__free-shipping-label">$78 - FREE SHIPPING</span>
-          <span class="simple-cart-drawer__free-shipping-label">$119 - $15 DISCOUNT</span>
+        <div class="simple-cart-drawer__free-shipping-message" data-shipping-message-el>
+          {% assign next_found = false %}
+          {% for i in (1..fs_sections) %}
+            {% assign threshold_key = 'shipping_section_' | append: i | append: '_value' %}
+            {% assign label_key = 'shipping_section_' | append: i | append: '_label' %}
+            {% assign threshold_val = block.settings[threshold_key] | plus: 0 %}
+            {% assign label_val = block.settings[label_key] %}
+            {% if fs_total < threshold_val and next_found == false %}
+              {% assign remaining_cents = threshold_val | minus: fs_total %}
+              {% assign remaining_dollars = remaining_cents | divided_by: 100 %}
+              {% assign remaining_remainder = remaining_cents | modulo: 100 %}
+              {% assign msg = block.settings.shipping_message | replace: '##value##', '$__DOLLARS__.__CENTS__' | replace: '##label##', label_val %}
+              {% assign msg = msg | replace: '__DOLLARS__', remaining_dollars %}
+              {% if remaining_remainder < 10 %}
+                {% assign padded_cents = '0' | append: remaining_remainder %}
+              {% else %}
+                {% assign padded_cents = remaining_remainder %}
+              {% endif %}
+              {% assign msg = msg | replace: '__CENTS__', padded_cents %}
+              {{ msg }}
+              {% assign next_found = true %}
+            {% endif %}
+          {% endfor %}
+          {% if next_found == false %}
+            {{ block.settings.shipping_success_message }}
+          {% endif %}
         </div>
-      </div>
-      <div class="simple-cart-drawer__free-shipping-message">
-        Spend another <strong>$50.00</strong> to get <strong>FREE SHIPPING!</strong>
-      </div>
+      {% endif %}
 
       <!-- Content -->
       <div
@@ -817,6 +884,9 @@
           if (itemsContainer) itemsContainer.style.display = '';
         }
 
+        // Update free shipping progress bar
+        this.updateFreeShipping(cart);
+
         // Update applied discounts
         this.renderAppliedDiscounts(cart);
 
@@ -825,6 +895,60 @@
 
         // Try to update theme's cart count
         this.updateThemeCartCount(cart.item_count);
+      }
+
+      updateFreeShipping(cart) {
+        const container = this.querySelector('[data-free-shipping]');
+        if (!container) return;
+
+        const thresholds = container.dataset.shippingThresholds.split(',').map(Number);
+        const labels = container.dataset.shippingLabels.split('|||');
+        const messageTemplate = container.dataset.shippingMessage;
+        const successMessage = container.dataset.shippingSuccess;
+        const total = cart.total_price;
+
+        // Update segment fills
+        const segments = container.querySelectorAll('.simple-cart-drawer__free-shipping-segment-fill');
+        let prevThreshold = 0;
+
+        segments.forEach((segment, i) => {
+          const threshold = thresholds[i];
+          let fill = 0;
+
+          if (total >= threshold) {
+            fill = 100;
+          } else if (total > prevThreshold) {
+            fill = ((total - prevThreshold) / (threshold - prevThreshold)) * 100;
+          }
+
+          segment.style.width = fill + '%';
+          prevThreshold = threshold;
+        });
+
+        // Update message
+        const messageEl = this.querySelector('[data-shipping-message-el]');
+        if (!messageEl) return;
+
+        let nextThresholdIndex = -1;
+        for (let i = 0; i < thresholds.length; i++) {
+          if (total < thresholds[i]) {
+            nextThresholdIndex = i;
+            break;
+          }
+        }
+
+        if (nextThresholdIndex === -1) {
+          // All thresholds reached
+          messageEl.innerHTML = `<strong>${successMessage}</strong>`;
+        } else {
+          const remaining = thresholds[nextThresholdIndex] - total;
+          const label = labels[nextThresholdIndex];
+          const formattedRemaining = this.formatMoney(remaining);
+          const msg = messageTemplate
+            .replace('##value##', formattedRemaining)
+            .replace('##label##', label);
+          messageEl.innerHTML = msg;
+        }
       }
 
       updateThemeCartCount(count) {
@@ -1114,6 +1238,91 @@
       "id": "show_discount_code",
       "label": "Show discount code",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Free Shipping Progress Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_free_shipping",
+      "label": "Enable free shipping progress bar",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "shipping_sections_count",
+      "label": "Number of sections",
+      "options": [
+        { "value": "1", "label": "1 section" },
+        { "value": "2", "label": "2 sections" },
+        { "value": "3", "label": "3 sections" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "number",
+      "id": "shipping_section_1_value",
+      "label": "Section 1 threshold (in cents)",
+      "info": "e.g. 5900 = $59.00",
+      "default": 5900
+    },
+    {
+      "type": "text",
+      "id": "shipping_section_1_label",
+      "label": "Section 1 label",
+      "default": "FREE GIFT"
+    },
+    {
+      "type": "number",
+      "id": "shipping_section_2_value",
+      "label": "Section 2 threshold (in cents)",
+      "info": "e.g. 7800 = $78.00. Used when sections >= 2",
+      "default": 7800
+    },
+    {
+      "type": "text",
+      "id": "shipping_section_2_label",
+      "label": "Section 2 label",
+      "default": "FREE SHIPPING"
+    },
+    {
+      "type": "number",
+      "id": "shipping_section_3_value",
+      "label": "Section 3 threshold (in cents)",
+      "info": "e.g. 11900 = $119.00. Used when sections = 3",
+      "default": 11900
+    },
+    {
+      "type": "text",
+      "id": "shipping_section_3_label",
+      "label": "Section 3 label",
+      "default": "$15 DISCOUNT"
+    },
+    {
+      "type": "textarea",
+      "id": "shipping_message",
+      "label": "Progress message",
+      "info": "Use ##value## for remaining amount, ##label## for next milestone name",
+      "default": "Spend another ##value## to get ##label##!"
+    },
+    {
+      "type": "text",
+      "id": "shipping_success_message",
+      "label": "Success message (all milestones reached)",
+      "default": "You've unlocked all rewards!"
+    },
+    {
+      "type": "color",
+      "id": "shipping_bar_color",
+      "label": "Progress bar background",
+      "default": "#05aff2"
+    },
+    {
+      "type": "color",
+      "id": "shipping_bar_fill_color",
+      "label": "Progress bar fill color",
+      "default": "#ffffff"
     },
     {
       "type": "header",

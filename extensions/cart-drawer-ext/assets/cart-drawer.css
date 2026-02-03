@@ -137,7 +137,7 @@ cart-notification,
 
 /* Free Shipping Progress Bar */
 .simple-cart-drawer__free-shipping {
-  background-color: #05aff2;
+  background-color: var(--shipping-bar-bg, #05aff2);
   padding: 10px 16px 12px;
   margin: 0 0 4px;
 }
@@ -154,13 +154,15 @@ cart-notification,
   background-color: rgba(0, 0, 0, 0.15);
   overflow: hidden;
   position: relative;
-}
-
-.simple-cart-drawer__free-shipping-segment {
   border-radius: 0 6px 6px 0;
 }
 
 .simple-cart-drawer__free-shipping-segment:first-child {
+  border-radius: 6px;
+}
+
+/* Single section — full rounded corners */
+.simple-cart-drawer__free-shipping-segment:first-child:last-child {
   border-radius: 6px;
 }
 
@@ -172,14 +174,14 @@ cart-notification,
   top: -3px;
   width: 12px;
   height: 18px;
-  background: #05aff2;
+  background: var(--shipping-bar-bg, #05aff2);
   border-radius: 50%;
   z-index: 1;
 }
 
 .simple-cart-drawer__free-shipping-segment-fill {
   height: 100%;
-  background-color: #fff;
+  background-color: var(--shipping-bar-fill, #fff);
   transition: width 0.4s ease;
   position: relative;
   z-index: 2;
