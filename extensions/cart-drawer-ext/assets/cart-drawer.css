@@ -1,11 +1,5 @@
 /* Cart Drawer Styles */
 
-/* Static brand colors (not configurable) */
-:root {
-  --cart-drawer-paypal-bg: #FFC439;
-  --cart-drawer-paypal-text: #003087;
-  --cart-drawer-paypal-text-alt: #0070BA;
-}
 
 /* Hide native theme cart drawers */
 cart-drawer:not(simple-cart-drawer),
@@ -421,6 +415,74 @@ cart-notification,
   color: #ffffff;
 }
 
+/* Discount loading state */
+.simple-cart-drawer__discount-section.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.simple-cart-drawer__discount-btn.is-loading {
+  position: relative;
+  color: transparent;
+  pointer-events: none;
+}
+
+.simple-cart-drawer__discount-btn.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid var(--cart-drawer-accent, #2196F3);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: simple-cart-spin 0.6s linear infinite;
+}
+
+/* Discount message */
+.simple-cart-drawer__discount-message {
+  font-size: 13px;
+  margin-top: 6px;
+  min-height: 0;
+}
+
+.simple-cart-drawer__discount-message:empty {
+  display: none;
+}
+
+.simple-cart-drawer__discount-message.is-error {
+  color: #c62828;
+}
+
+.simple-cart-drawer__discount-message.is-success {
+  color: #2e7d32;
+}
+
+/* Applied discounts */
+.simple-cart-drawer__applied-discounts {
+  margin-bottom: 12px;
+}
+
+.simple-cart-drawer__applied-discount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cart-drawer-savings, #4CAF50);
+  padding: 4px 0;
+}
+
+.simple-cart-drawer__applied-discount svg {
+  flex-shrink: 0;
+}
+
+.simple-cart-drawer__discount-amount {
+  margin-left: auto;
+  font-weight: 500;
+}
+
 /* Subtotal */
 .simple-cart-drawer__subtotal {
   display: flex;
@@ -471,39 +533,31 @@ cart-notification,
   opacity: 0.9;
 }
 
-/* PayPal Button */
-.simple-cart-drawer__paypal-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 16px 20px;
-  font-size: 16px;
-  font-weight: 600;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-  background-color: var(--cart-drawer-paypal-bg, #FFC439);
-  color: var(--cart-drawer-paypal-text, #003087);
+/* Dynamic Checkout Buttons (PayPal, Google Pay, Shop Pay, etc.) */
+.simple-cart-drawer__additional-checkout {
+  max-width: 100%;
 }
 
-.simple-cart-drawer__paypal-btn:hover {
-  opacity: 0.9;
+.simple-cart-drawer__additional-checkout:empty {
+  display: none;
 }
 
-.simple-cart-drawer__paypal-logo {
-  font-size: 18px;
-  font-weight: 700;
-  font-style: italic;
+.simple-cart-drawer__additional-checkout #dynamic-checkout-cart ul {
+  flex-wrap: wrap !important;
+  flex-direction: row !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0.5rem;
+  list-style: none;
 }
 
-.simple-cart-drawer__paypal-logo .paypal-pay {
-  color: var(--cart-drawer-paypal-text, #003087);
+.simple-cart-drawer__additional-checkout [data-shopify-buttoncontainer] {
+  justify-content: flex-start;
 }
 
-.simple-cart-drawer__paypal-logo .paypal-pal {
-  color: var(--cart-drawer-paypal-text-alt, #0070BA);
+.simple-cart-drawer__additional-checkout #dynamic-checkout-cart ul > li {
+  flex-basis: 100% !important;
+  margin: 0 !important;
 }
 
 .simple-cart-drawer__view-cart {

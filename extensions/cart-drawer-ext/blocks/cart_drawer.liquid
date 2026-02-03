@@ -198,7 +198,8 @@
       {% if cart.item_count > 0 %}
         <div class="simple-cart-drawer__footer">
           <!-- Discount Code Section -->
-          <div class="simple-cart-drawer__discount-section">
+          {% if block.settings.show_discount_code %}
+          <div class="simple-cart-drawer__discount-section" data-discount-section>
             <label class="simple-cart-drawer__discount-label">Discount code</label>
             <div class="simple-cart-drawer__discount-form">
               <input
@@ -215,7 +216,22 @@
                 Apply
               </button>
             </div>
+            <div class="simple-cart-drawer__discount-message" data-discount-message role="status" aria-live="polite"></div>
           </div>
+
+          <!-- Applied Discounts -->
+          {%- if cart.cart_level_discount_applications.size > 0 -%}
+            <div class="simple-cart-drawer__applied-discounts" data-applied-discounts>
+              {%- for discount in cart.cart_level_discount_applications -%}
+                <div class="simple-cart-drawer__applied-discount">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                  <span>{{ discount.title }}</span>
+                  <span class="simple-cart-drawer__discount-amount">(-{{ discount.total_allocated_amount | money }})</span>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {% endif %}
 
           <!-- Subtotal -->
           <div class="simple-cart-drawer__subtotal">
@@ -231,8 +247,22 @@
           </div>
 
           <!-- Savings -->
-          <div class="simple-cart-drawer__savings" data-cart-savings>
-            You saved €36.37 (48% OFF)
+          {% assign total_savings = 0 %}
+          {% for item in cart.items %}
+            {% if item.original_line_price > item.final_line_price %}
+              {% assign item_savings = item.original_line_price | minus: item.final_line_price %}
+              {% assign total_savings = total_savings | plus: item_savings %}
+            {% endif %}
+          {% endfor %}
+          {% for discount in cart.cart_level_discount_applications %}
+            {% assign total_savings = total_savings | plus: discount.total_allocated_amount %}
+          {% endfor %}
+          {% assign original_total = cart.total_price | plus: total_savings %}
+          <div class="simple-cart-drawer__savings" data-cart-savings {% if total_savings == 0 %}style="display:none"{% endif %}>
+            {% if total_savings > 0 %}
+              {% assign savings_percent = total_savings | times: 100 | divided_by: original_total %}
+              You saved {{ total_savings | money }} ({{ savings_percent }}% OFF)
+            {% endif %}
           </div>
 
           <!-- Checkout Button -->
@@ -243,16 +273,8 @@
             Check out
           </a>
 
-          <!-- PayPal Button -->
-          <button
-            type="button"
-            class="simple-cart-drawer__paypal-btn"
-            data-paypal-button
-          >
-            <span class="simple-cart-drawer__paypal-logo">
-              <span class="paypal-pay">Pay</span><span class="paypal-pal">Pal</span>
-            </span>
-          </button>
+          <!-- Dynamic Checkout Buttons (PayPal, Google Pay, Shop Pay, etc.) -->
+          <div class="simple-cart-drawer__additional-checkout" data-additional-checkout></div>
         </div>
       {% endif %}
     </div>
@@ -305,11 +327,12 @@
           }
         });
 
-        // Quantity buttons
+        // Quantity buttons & Discount apply
         this.addEventListener('click', (e) => {
           const decreaseBtn = e.target.closest('[data-decrease-qty]');
           const increaseBtn = e.target.closest('[data-increase-qty]');
           const removeBtn = e.target.closest('[data-remove-item]');
+          const applyDiscountBtn = e.target.closest('[data-apply-discount]');
 
           if (decreaseBtn) {
             this.updateQuantity(decreaseBtn.dataset.lineKey, -1);
@@ -317,6 +340,16 @@
             this.updateQuantity(increaseBtn.dataset.lineKey, 1);
           } else if (removeBtn) {
             this.removeItem(removeBtn.dataset.lineKey);
+          } else if (applyDiscountBtn) {
+            this.handleApplyDiscount();
+          }
+        });
+
+        // Enter key on discount input
+        this.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.matches('[data-discount-input]')) {
+            e.preventDefault();
+            this.handleApplyDiscount();
           }
         });
 
@@ -563,7 +596,10 @@
         this.dialog.showModal();
         document.body.style.overflow = 'hidden';
 
-        // Запускаем анимацию открытия в следующем кадре
+        // Load dynamic checkout buttons
+        this.loadAdditionalCheckout();
+
+        // Trigger open animation on next frame
         requestAnimationFrame(() => {
           this.dialog.classList.add('is-open');
         });
@@ -572,11 +608,11 @@
       close() {
         if (!this.dialog) return;
 
-        // Убираем класс открытия и добавляем закрытия
+        // Remove open class and add closing class
         this.dialog.classList.remove('is-open');
         this.dialog.classList.add('is-closing');
 
-        // Ждём завершения анимации перед закрытием
+        // Wait for animation to finish before closing
         setTimeout(() => {
           this.dialog.close();
           this.dialog.classList.remove('is-closing');
@@ -758,6 +794,12 @@
           if (itemsContainer) itemsContainer.style.display = '';
         }
 
+        // Update applied discounts
+        this.renderAppliedDiscounts(cart);
+
+        // Update savings
+        this.updateSavings(cart);
+
         // Try to update theme's cart count
         this.updateThemeCartCount(cart.item_count);
       }
@@ -840,6 +882,182 @@
           `}).join('');
       }
 
+      // ── Dynamic checkout buttons (PayPal, Google Pay, Shop Pay, etc.) ──
+
+      loadAdditionalCheckout() {
+        const container = this.querySelector('[data-additional-checkout]');
+        if (!container || container.classList.contains('is-loaded')) return;
+
+        fetch('/cart?view=ajax_additional', { method: 'GET', credentials: 'same-origin' })
+          .then(r => r.text())
+          .then(html => {
+            const trimmed = html.trim();
+            if (trimmed) {
+              container.innerHTML = trimmed;
+              container.classList.add('is-loaded');
+            }
+          })
+          .catch(err => {
+            console.error('[Cart Drawer] Failed to load additional checkout buttons:', err);
+          });
+      }
+
+      // ── Discount code logic ──
+
+      setDiscountBusy(isBusy) {
+        const section = this.querySelector('[data-discount-section]');
+        const btn = this.querySelector('[data-apply-discount]');
+        const input = this.querySelector('[data-discount-input]');
+
+        if (section) {
+          section.classList.toggle('is-disabled', isBusy);
+          section.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+        }
+        if (btn) {
+          btn.classList.toggle('is-loading', isBusy);
+          btn.disabled = isBusy;
+        }
+        if (input) input.disabled = isBusy;
+      }
+
+      showDiscountMessage(type, text) {
+        const el = this.querySelector('[data-discount-message]');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'simple-cart-drawer__discount-message';
+        if (type === 'error') el.classList.add('is-error');
+        if (type === 'success') el.classList.add('is-success');
+      }
+
+      clearDiscountMessage() {
+        const el = this.querySelector('[data-discount-message]');
+        if (!el) return;
+        el.textContent = '';
+        el.className = 'simple-cart-drawer__discount-message';
+      }
+
+      async applyDiscountCode(code) {
+        const cleaned = (code || '').trim();
+        if (!cleaned) return { status: 'empty_code', applied: false };
+
+        const lower = cleaned.toLowerCase();
+        const getCart = () =>
+          fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json());
+
+        await fetch(`/discount/${encodeURIComponent(cleaned)}`, {
+          method: 'GET',
+          credentials: 'same-origin',
+          redirect: 'follow'
+        });
+
+        let cart = await getCart();
+        let codes = cart.discount_codes || [];
+        let applied = codes.some(d => d.applicable === true && (d.code || '').toLowerCase() === lower);
+
+        if (!applied) {
+          await new Promise(r => setTimeout(r, 300));
+          cart = await getCart();
+          codes = cart.discount_codes || [];
+          applied = codes.some(d => d.applicable === true && (d.code || '').toLowerCase() === lower);
+        }
+
+        let status = 'not_found';
+        const matches = codes.filter(d => (d.code || '').toLowerCase() === lower);
+        if (applied) status = 'applied';
+        else if (matches.length > 0) status = 'not_applicable';
+
+        return { status, applied, code: cleaned, cart };
+      }
+
+      async handleApplyDiscount() {
+        const input = this.querySelector('[data-discount-input]');
+        const code = (input?.value || '').trim().toUpperCase();
+
+        if (!code) {
+          this.showDiscountMessage('error', 'Please enter a discount code.');
+          return;
+        }
+
+        this.clearDiscountMessage();
+        this.setDiscountBusy(true);
+
+        try {
+          const result = await this.applyDiscountCode(code);
+          this.updateCartUI(result.cart);
+          this.renderAppliedDiscounts(result.cart);
+
+          if (result.status === 'applied') {
+            this.showDiscountMessage('success', `Discount "${result.code}" applied!`);
+            if (input) input.value = '';
+          } else {
+            this.showDiscountMessage('error', 'Please enter a valid discount code.');
+          }
+        } catch (err) {
+          console.error('[Cart Drawer] Discount error:', err);
+          this.showDiscountMessage('error', 'Something went wrong. Please try again.');
+        } finally {
+          this.setDiscountBusy(false);
+        }
+      }
+
+      updateSavings(cart) {
+        const savingsEl = this.querySelector('[data-cart-savings]');
+        if (!savingsEl) return;
+
+        let totalSavings = 0;
+
+        // Line-level savings (compare_at_price vs price)
+        (cart.items || []).forEach(item => {
+          if (item.original_line_price > item.final_line_price) {
+            totalSavings += item.original_line_price - item.final_line_price;
+          }
+        });
+
+        // Cart-level discount savings
+        (cart.cart_level_discount_applications || []).forEach(d => {
+          totalSavings += d.total_allocated_amount;
+        });
+
+        if (totalSavings > 0) {
+          const originalTotal = cart.original_total_price || (cart.total_price + totalSavings);
+          const percent = originalTotal > 0 ? Math.round((totalSavings / originalTotal) * 100) : 0;
+          savingsEl.textContent = `You saved ${this.formatMoney(totalSavings)} (${percent}% OFF)`;
+          savingsEl.style.display = '';
+        } else {
+          savingsEl.style.display = 'none';
+        }
+      }
+
+      renderAppliedDiscounts(cart) {
+        const footer = this.querySelector('.simple-cart-drawer__footer');
+        if (!footer) return;
+
+        // Remove existing applied discounts block
+        const existing = this.querySelector('[data-applied-discounts]');
+        if (existing) existing.remove();
+
+        const discounts = cart.cart_level_discount_applications || [];
+        if (discounts.length === 0) return;
+
+        const discountSection = this.querySelector('[data-discount-section]');
+        const subtotalSection = this.querySelector('.simple-cart-drawer__subtotal');
+        const insertBefore = subtotalSection || discountSection?.nextElementSibling;
+
+        const html = `<div class="simple-cart-drawer__applied-discounts" data-applied-discounts>
+          ${discounts.map(d => `
+            <div class="simple-cart-drawer__applied-discount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span>${this.escapeHtml(d.title)}</span>
+              <span class="simple-cart-drawer__discount-amount">(-${this.formatMoney(d.total_allocated_amount)})</span>
+            </div>
+          `).join('')}
+        </div>`;
+
+        if (insertBefore) {
+          insertBefore.insertAdjacentHTML('beforebegin', html);
+        }
+      }
+
       escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
@@ -866,6 +1084,12 @@
       "type": "checkbox",
       "id": "auto_open",
       "label": "Auto-open when product added",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount_code",
+      "label": "Show discount code",
       "default": true
     },
     {
