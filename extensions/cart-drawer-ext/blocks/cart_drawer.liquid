@@ -596,10 +596,10 @@
         this.dialog.showModal();
         document.body.style.overflow = 'hidden';
 
-        // Загружаем динамические кнопки оплаты
+        // Load dynamic checkout buttons
         this.loadAdditionalCheckout();
 
-        // Запускаем анимацию открытия в следующем кадре
+        // Trigger open animation on next frame
         requestAnimationFrame(() => {
           this.dialog.classList.add('is-open');
         });
@@ -608,11 +608,11 @@
       close() {
         if (!this.dialog) return;
 
-        // Убираем класс открытия и добавляем закрытия
+        // Remove open class and add closing class
         this.dialog.classList.remove('is-open');
         this.dialog.classList.add('is-closing');
 
-        // Ждём завершения анимации перед закрытием
+        // Wait for animation to finish before closing
         setTimeout(() => {
           this.dialog.close();
           this.dialog.classList.remove('is-closing');
