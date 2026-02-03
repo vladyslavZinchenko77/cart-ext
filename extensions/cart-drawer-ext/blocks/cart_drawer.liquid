@@ -271,16 +271,8 @@
             Check out
           </a>
 
-          <!-- PayPal Button -->
-          <button
-            type="button"
-            class="simple-cart-drawer__paypal-btn"
-            data-paypal-button
-          >
-            <span class="simple-cart-drawer__paypal-logo">
-              <span class="paypal-pay">Pay</span><span class="paypal-pal">Pal</span>
-            </span>
-          </button>
+          <!-- Dynamic Checkout Buttons (PayPal, Google Pay, Shop Pay, etc.) -->
+          <div class="simple-cart-drawer__additional-checkout" data-additional-checkout></div>
         </div>
       {% endif %}
     </div>
@@ -602,6 +594,9 @@
         this.dialog.showModal();
         document.body.style.overflow = 'hidden';
 
+        // Загружаем динамические кнопки оплаты
+        this.loadAdditionalCheckout();
+
         // Запускаем анимацию открытия в следующем кадре
         requestAnimationFrame(() => {
           this.dialog.classList.add('is-open');
@@ -883,6 +878,26 @@
               </div>
             </div>
           `}).join('');
+      }
+
+      // ── Dynamic checkout buttons (PayPal, Google Pay, Shop Pay, etc.) ──
+
+      loadAdditionalCheckout() {
+        const container = this.querySelector('[data-additional-checkout]');
+        if (!container || container.classList.contains('is-loaded')) return;
+
+        fetch('/cart?view=ajax_additional', { method: 'GET', credentials: 'same-origin' })
+          .then(r => r.text())
+          .then(html => {
+            const trimmed = html.trim();
+            if (trimmed) {
+              container.innerHTML = trimmed;
+              container.classList.add('is-loaded');
+            }
+          })
+          .catch(err => {
+            console.error('[Cart Drawer] Failed to load additional checkout buttons:', err);
+          });
       }
 
       // ── Discount code logic ──
