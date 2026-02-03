@@ -135,6 +135,33 @@ cart-notification,
   opacity: 0.7;
 }
 
+/* Free Shipping Progress Bar */
+.simple-cart-drawer__free-shipping {
+  padding: 0 24px 12px;
+}
+
+.simple-cart-drawer__free-shipping-message {
+  text-align: center;
+  color: var(--cart-drawer-text, #000);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.simple-cart-drawer__free-shipping-progress {
+  height: 15px;
+  border-radius: 10px;
+  background-color: #DFDEDD;
+}
+
+.simple-cart-drawer__free-shipping-bar {
+  height: 15px;
+  border-radius: 10px;
+  background-color: #05aff2;
+  display: block;
+  transition: max-width 0.4s ease;
+}
+
 /* Content */
 .simple-cart-drawer__content {
   flex: 1;
