@@ -421,6 +421,74 @@ cart-notification,
   color: #ffffff;
 }
 
+/* Discount loading state */
+.simple-cart-drawer__discount-section.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.simple-cart-drawer__discount-btn.is-loading {
+  position: relative;
+  color: transparent;
+  pointer-events: none;
+}
+
+.simple-cart-drawer__discount-btn.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid var(--cart-drawer-accent, #2196F3);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: simple-cart-spin 0.6s linear infinite;
+}
+
+/* Discount message */
+.simple-cart-drawer__discount-message {
+  font-size: 13px;
+  margin-top: 6px;
+  min-height: 0;
+}
+
+.simple-cart-drawer__discount-message:empty {
+  display: none;
+}
+
+.simple-cart-drawer__discount-message.is-error {
+  color: #c62828;
+}
+
+.simple-cart-drawer__discount-message.is-success {
+  color: #2e7d32;
+}
+
+/* Applied discounts */
+.simple-cart-drawer__applied-discounts {
+  margin-bottom: 12px;
+}
+
+.simple-cart-drawer__applied-discount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cart-drawer-savings, #4CAF50);
+  padding: 4px 0;
+}
+
+.simple-cart-drawer__applied-discount svg {
+  flex-shrink: 0;
+}
+
+.simple-cart-drawer__discount-amount {
+  margin-left: auto;
+  font-weight: 500;
+}
+
 /* Subtotal */
 .simple-cart-drawer__subtotal {
   display: flex;
