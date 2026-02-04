@@ -65,3 +65,52 @@ Products tagged with `limit` hide the quantity selector — fixed at 1 unit.
 - If the tag is found — the quantity block (+/-) is hidden via the `hidden` CSS class
 
 **Storage:** `this.limitItems` — a Map where key = `item.key`, value = `boolean`
+
+---
+
+### Free Shipping Progress Bar
+
+Multi-segment progress bar that tracks cart total against configurable thresholds (e.g. free gift, free shipping, discount). Displays remaining amount to the next milestone and a success message when all milestones are reached.
+
+**How it works:**
+1. Merchant configures 1–3 threshold sections in Theme Editor, each with a monetary value and label
+2. On page load, Liquid calculates initial fill percentages for each segment based on `cart.total_price`
+3. On cart updates (item add/remove, quantity change, drawer open), `updateFreeShipping()` recalculates fills
+4. Progress message dynamically shows how much more the customer needs to spend to reach the next milestone
+5. When all thresholds are reached — a configurable success message is displayed
+
+**Fill calculation per segment:**
+- `total >= threshold` → 100%
+- `total > prev_threshold` → `(total - prev_threshold) / (threshold - prev_threshold) * 100`
+- `total <= prev_threshold` → 0%
+
+**Message placeholders:**
+- `##value##` — remaining amount to next threshold (formatted as currency)
+- `##label##` — label of the next uncompleted milestone
+
+**Multi-currency:** if `window.EXCHANGE.ex()` is available, amounts are converted via the exchange function before display.
+
+**Settings:**
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `enable_free_shipping` | checkbox | `false` | Enable/disable the entire bar |
+| `shipping_sections_count` | select | `3` | Number of milestone segments (1, 2, or 3) |
+| `shipping_section_[1-3]_value` | number | 5900 / 7800 / 11900 | Threshold in cents |
+| `shipping_section_[1-3]_label` | text | FREE GIFT / FREE SHIPPING / $15 DISCOUNT | Milestone label |
+| `shipping_message` | textarea | `Spend another ##value## to get ##label##!` | Progress message template |
+| `shipping_success_message` | text | `You've unlocked all rewards!` | Message when all milestones are reached |
+| `shipping_bar_color` | color | `#05aff2` | Bar background color |
+| `shipping_bar_fill_color` | color | `#ffffff` | Segment fill color |
+
+**Key methods in SimpleCartDrawer:**
+- `updateFreeShipping()` — recalculates segment fills and message on cart changes
+- Called from `open()` (drawer open) and `updateCartUI()` (after cart AJAX updates)
+
+**UI structure:**
+- `.simple-cart-drawer__free-shipping` — outer container with background color
+- `.simple-cart-drawer__free-shipping-track` — flex row of segments with 4px gaps
+- `.simple-cart-drawer__free-shipping-segment` — individual segment with rounded corners and overflow hidden
+- `.simple-cart-drawer__free-shipping-segment-fill` — animated fill bar (transition: `width 0.4s ease`)
+- `.simple-cart-drawer__free-shipping-labels` — threshold labels row below the bar
+- `.simple-cart-drawer__free-shipping-message` — progress/success message
