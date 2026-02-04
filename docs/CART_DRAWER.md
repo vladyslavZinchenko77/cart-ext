@@ -114,3 +114,57 @@ Multi-segment progress bar that tracks cart total against configurable threshold
 - `.simple-cart-drawer__free-shipping-segment-fill` — animated fill bar (transition: `width 0.4s ease`)
 - `.simple-cart-drawer__free-shipping-labels` — threshold labels row below the bar
 - `.simple-cart-drawer__free-shipping-message` — progress/success message
+
+---
+
+### Product Recommendations ("You may also like")
+
+Side panel that appears to the left of the cart drawer on desktop, showing product recommendations based on items currently in the cart. Uses Shopify's Product Recommendations API.
+
+**How it works:**
+1. When the drawer opens and the cart is not empty, `fetchRecommendations()` fires
+2. For each cart item: `GET /recommendations/products.json?product_id={id}&limit={limit}`
+3. Results are flattened, deduplicated, and filtered to exclude products already in cart
+4. Limited to `recommendations_limit` (configurable, default 6)
+5. Results are cached — cache key is the sorted list of product IDs in cart. Invalidated on `refreshCart()`
+
+**Animation:**
+- Panel starts off-screen: `transform: translateX(100%); opacity: 0`
+- On drawer open (with `.is-open` class), slides in with 0.5s delay: `transform: translateX(0); opacity: 1; transition: 0.3s ease-out`
+- On drawer close — immediately hides (no delay)
+
+**Add to cart from recommendations:**
+1. Click "+ Add" → `addRecommendedToCart(variantId, button)` is called
+2. `POST /cart/add.js` with the first available variant ID and quantity 1
+3. Card animates out (opacity + translateX), then is removed from DOM
+4. Cart refreshes, recommendations re-fetch to reflect updated cart
+
+**Mobile behavior:** panel is hidden on screens < 769px (`display: none`). Desktop only.
+
+**Settings:**
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `enable_recommendations` | checkbox | `false` | Enable/disable the panel |
+| `recommendations_title` | text | `You may also like` | Panel heading |
+| `recommendations_limit` | range (1–10) | `6` | Max number of products to show |
+| `recommendations_add_text` | text | `+ Add` | Button label |
+| `recommendations_bg_color` | color | `#f5f5f5` | Panel background color |
+| `recommendations_card_bg_color` | color | `#ffffff` | Product card background color |
+
+**Key methods in SimpleCartDrawer:**
+- `fetchRecommendations()` — fetches, deduplicates, caches, and renders recommendations
+- `renderRecommendations(products, cartProductIds)` — generates product card HTML
+- `addRecommendedToCart(variantId, buttonEl)` — adds recommended product, animates card removal, refreshes cart
+
+**UI structure:**
+- `.simple-cart-drawer__recommendations` — outer panel, positioned `absolute; right: calc(100% + 8px)` (8px gap from drawer)
+- `.simple-cart-drawer__recommendations-title` — centered heading
+- `.simple-cart-drawer__recommendations-list` — scrollable list container
+- `.simple-cart-drawer__rec-card` — individual product card (horizontal layout: image left, info right)
+- `.simple-cart-drawer__rec-image` — product image (70×70)
+- `.simple-cart-drawer__rec-info` — product name, prices, add button
+- `.simple-cart-drawer__rec-price-compare` — strikethrough compare-at price
+- `.simple-cart-drawer__rec-price--sale` — sale price in accent color
+- `.simple-cart-drawer__rec-add-btn` — add-to-cart button with loading spinner state
+- `.simple-cart-drawer__rec-loader` — initial loading spinner
