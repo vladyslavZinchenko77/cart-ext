@@ -1,0 +1,37 @@
+{% comment %}
+  Cart Drawer Discount Section
+  Required variables: block, cart
+{% endcomment %}
+
+<div class="simple-cart-drawer__discount-section" data-discount-section>
+  <label class="simple-cart-drawer__discount-label">Discount code</label>
+  <div class="simple-cart-drawer__discount-form">
+    <input
+      type="text"
+      class="simple-cart-drawer__discount-input"
+      placeholder="Enter discount code"
+      data-discount-input
+    >
+    <button
+      type="button"
+      class="simple-cart-drawer__discount-btn"
+      data-apply-discount
+    >
+      Apply
+    </button>
+  </div>
+  <div class="simple-cart-drawer__discount-message" data-discount-message role="status" aria-live="polite"></div>
+</div>
+
+<!-- Applied Discounts -->
+{%- if cart.cart_level_discount_applications.size > 0 -%}
+  <div class="simple-cart-drawer__applied-discounts" data-applied-discounts>
+    {%- for discount in cart.cart_level_discount_applications -%}
+      <div class="simple-cart-drawer__applied-discount">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span>{{ discount.title }}</span>
+        <span class="simple-cart-drawer__discount-amount">(-{{ discount.total_allocated_amount | money }})</span>
+      </div>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

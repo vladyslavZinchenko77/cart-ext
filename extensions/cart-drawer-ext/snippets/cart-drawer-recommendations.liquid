@@ -1,0 +1,20 @@
+{% comment %}
+  Cart Drawer Recommendations Panel
+  Required variables: block
+{% endcomment %}
+
+<div
+  class="simple-cart-drawer__recommendations"
+  data-recommendations-panel
+  style="
+    --cart-recommendations-bg: {{ block.settings.recommendations_bg_color | default: '#f5f5f5' }};
+    --cart-recommendations-card-bg: {{ block.settings.recommendations_card_bg_color | default: '#ffffff' }};
+  "
+>
+  <h3 class="simple-cart-drawer__recommendations-title">
+    {{ block.settings.recommendations_title | default: 'You may also like' }}
+  </h3>
+  <div class="simple-cart-drawer__recommendations-list" data-recommendations-list>
+    <div class="simple-cart-drawer__rec-loader"></div>
+  </div>
+</div>
