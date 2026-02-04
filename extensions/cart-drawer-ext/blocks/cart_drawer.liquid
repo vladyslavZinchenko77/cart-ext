@@ -9,6 +9,7 @@
   class="simple-cart-drawer"
   data-auto-open="{{ block.settings.auto_open }}"
   data-money-format="{{ shop.money_format | escape }}"
+  data-show-discount="{{ block.settings.show_discount_code }}"
   data-enable-recommendations="{{ block.settings.enable_recommendations }}"
   data-recommendations-limit="{{ block.settings.recommendations_limit | default: 6 }}"
   data-recommendations-add-text="{{ block.settings.recommendations_add_text | default: '+ Add' | escape }}"
@@ -906,9 +907,10 @@
         });
 
         // Show/hide empty state
-        const footer = this.querySelector('.simple-cart-drawer__footer');
-        const itemsContainer = this.querySelector('.simple-cart-drawer__items');
+        let footer = this.querySelector('.simple-cart-drawer__footer');
+        let itemsContainer = this.querySelector('.simple-cart-drawer__items');
         const content = this.querySelector('[data-cart-content]');
+        const inner = this.querySelector('.simple-cart-drawer__inner');
 
         if (cart.item_count === 0) {
           if (footer) footer.style.display = 'none';
@@ -922,6 +924,48 @@
             `;
           }
         } else {
+          // Transition from empty to non-empty: build missing structure
+          if (!itemsContainer && content) {
+            const emptyEl = content.querySelector('.simple-cart-drawer__empty');
+            if (emptyEl) emptyEl.remove();
+
+            content.innerHTML = `
+              <div class="simple-cart-drawer__table-header">
+                <span class="simple-cart-drawer__col-product">PRODUCT</span>
+                <span class="simple-cart-drawer__col-total">TOTAL</span>
+              </div>
+              <div class="simple-cart-drawer__items" data-cart-items></div>
+            `;
+            itemsContainer = content.querySelector('.simple-cart-drawer__items');
+          }
+
+          if (!footer && inner) {
+            const showDiscount = this.dataset.showDiscount === 'true';
+            footer = document.createElement('div');
+            footer.className = 'simple-cart-drawer__footer';
+            footer.innerHTML = `
+              ${showDiscount ? `
+                <div class="simple-cart-drawer__discount-section" data-discount-section>
+                  <label class="simple-cart-drawer__discount-label">Discount code</label>
+                  <div class="simple-cart-drawer__discount-form">
+                    <input type="text" class="simple-cart-drawer__discount-input" placeholder="Enter discount code" data-discount-input>
+                    <button type="button" class="simple-cart-drawer__discount-btn" data-apply-discount>Apply</button>
+                  </div>
+                  <div class="simple-cart-drawer__discount-message" data-discount-message role="status" aria-live="polite"></div>
+                </div>
+              ` : ''}
+              <div class="simple-cart-drawer__subtotal">
+                <span class="simple-cart-drawer__subtotal-label">Estimated subtotal</span>
+                <span class="simple-cart-drawer__subtotal-value" data-cart-subtotal>${this.formatMoney(cart.total_price)}</span>
+              </div>
+              <div class="simple-cart-drawer__savings" data-cart-savings style="display:none"></div>
+              <a href="/checkout" class="simple-cart-drawer__checkout-btn">Check out</a>
+              <div class="simple-cart-drawer__additional-checkout" data-additional-checkout></div>
+            `;
+            inner.appendChild(footer);
+            this.loadAdditionalCheckout();
+          }
+
           if (footer) footer.style.display = '';
           if (itemsContainer) itemsContainer.style.display = '';
         }
@@ -1006,14 +1050,21 @@
       }
 
       updateThemeCartCount(count) {
-        // Common selectors for cart count in various themes
+        // 1. Direct DOM update — common selectors (instant, for themes where badge exists)
         const selectors = [
           '.cart-count',
           '.cart-count-bubble',
+          '.cart-count-bubble span',
+          '#cart-icon-bubble span',
           '[data-cart-count]',
+          '[data-cart-count-bubble]',
           '.cart-item-count',
           '.header-cart-count',
-          '.cart__count'
+          '.cart__count',
+          '.site-header__cart-count',
+          '.js-cart-count',
+          '.cart-link__count',
+          '.cart-link__bubble-num'
         ];
 
         selectors.forEach(selector => {
@@ -1024,6 +1075,56 @@
             }
           });
         });
+
+        // 2. Always also refresh via Section Rendering API
+        //    (handles first add when badge doesn't exist yet)
+        this.refreshCartBubbleViaSection();
+      }
+
+      refreshCartBubbleViaSection() {
+        if (this._bubbleRefreshPending) return;
+        this._bubbleRefreshPending = true;
+
+        // Find Shopify sections containing cart links (universal: all themes use shopify-section-* IDs)
+        const sectionIds = new Set();
+        document.querySelectorAll('[id^="shopify-section-"]').forEach(el => {
+          if (el.closest('simple-cart-drawer')) return;
+          if (el.querySelector('a[href*="/cart"]') || el.querySelector('[class*="cart-icon"], [class*="cart-count"], [data-cart-count]')) {
+            sectionIds.add(el.id.replace('shopify-section-', ''));
+          }
+        });
+
+        if (sectionIds.size === 0) {
+          this._bubbleRefreshPending = false;
+          return;
+        }
+
+        fetch(`/?sections=${[...sectionIds].join(',')}`)
+          .then(r => r.json())
+          .then(sections => {
+            Object.entries(sections).forEach(([id, html]) => {
+              const currentSection = document.getElementById(`shopify-section-${id}`);
+              if (!currentSection || currentSection.closest('simple-cart-drawer')) return;
+
+              const temp = document.createElement('div');
+              temp.innerHTML = html;
+
+              // Swap only cart link contents to preserve event listeners on other elements
+              const currentLinks = currentSection.querySelectorAll('a[href*="/cart"]');
+              const freshLinks = temp.querySelectorAll('a[href*="/cart"]');
+
+              currentLinks.forEach((link, i) => {
+                if (link.closest('simple-cart-drawer')) return;
+                if (freshLinks[i]) {
+                  link.innerHTML = freshLinks[i].innerHTML;
+                }
+              });
+            });
+          })
+          .catch(() => {})
+          .finally(() => {
+            this._bubbleRefreshPending = false;
+          });
       }
 
       async renderCartItems(cart) {
