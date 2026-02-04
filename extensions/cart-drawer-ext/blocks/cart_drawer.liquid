@@ -1439,7 +1439,23 @@
   "settings": [
     {
       "type": "header",
-      "content": "Behavior"
+      "content": "General"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Your cart"
+    },
+    {
+      "type": "range",
+      "id": "drawer_width",
+      "label": "Drawer width",
+      "min": 320,
+      "max": 500,
+      "step": 10,
+      "default": 420,
+      "unit": "px"
     },
     {
       "type": "checkbox",
@@ -1448,10 +1464,102 @@
       "default": true
     },
     {
-      "type": "checkbox",
-      "id": "show_discount_code",
-      "label": "Show discount code",
-      "default": true
+      "type": "header",
+      "content": "Styling"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "color",
+      "id": "footer_background",
+      "label": "Footer background",
+      "default": "#fafafa"
+    },
+    {
+      "type": "color",
+      "id": "checkout_bg_color",
+      "label": "Checkout button color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "checkout_text_color",
+      "label": "Checkout text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "sale_price_color",
+      "label": "Sale price color",
+      "default": "#b12704"
+    },
+    {
+      "type": "header",
+      "content": "Texts"
+    },
+    {
+      "type": "text",
+      "id": "subtotal_text",
+      "label": "Subtotal text",
+      "default": "Subtotal"
+    },
+    {
+      "type": "text",
+      "id": "taxes_text",
+      "label": "Taxes text",
+      "default": "Taxes and shipping calculated at checkout"
+    },
+    {
+      "type": "text",
+      "id": "checkout_text",
+      "label": "Checkout button text",
+      "default": "Checkout"
+    },
+    {
+      "type": "text",
+      "id": "view_cart_text",
+      "label": "View cart text",
+      "default": "View cart"
+    },
+    {
+      "type": "text",
+      "id": "product_label",
+      "label": "Product column label",
+      "default": "PRODUCT"
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "label": "Total column label",
+      "default": "TOTAL"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty cart text",
+      "default": "Your cart is currently empty."
+    },
+    {
+      "type": "text",
+      "id": "continue_text",
+      "label": "Continue shopping text",
+      "default": "Continue shopping"
     },
     {
       "type": "header",
@@ -1540,120 +1648,6 @@
     },
     {
       "type": "header",
-      "content": "Texts"
-    },
-    {
-      "type": "text",
-      "id": "title",
-      "label": "Title",
-      "default": "Your cart"
-    },
-    {
-      "type": "text",
-      "id": "subtotal_text",
-      "label": "Subtotal text",
-      "default": "Subtotal"
-    },
-    {
-      "type": "text",
-      "id": "taxes_text",
-      "label": "Taxes text",
-      "default": "Taxes and shipping calculated at checkout"
-    },
-    {
-      "type": "text",
-      "id": "checkout_text",
-      "label": "Checkout button text",
-      "default": "Checkout"
-    },
-    {
-      "type": "text",
-      "id": "view_cart_text",
-      "label": "View cart text",
-      "default": "View cart"
-    },
-    {
-      "type": "text",
-      "id": "product_label",
-      "label": "Product column label",
-      "default": "PRODUCT"
-    },
-    {
-      "type": "text",
-      "id": "total_label",
-      "label": "Total column label",
-      "default": "TOTAL"
-    },
-    {
-      "type": "text",
-      "id": "empty_text",
-      "label": "Empty cart text",
-      "default": "Your cart is currently empty."
-    },
-    {
-      "type": "text",
-      "id": "continue_text",
-      "label": "Continue shopping text",
-      "default": "Continue shopping"
-    },
-    {
-      "type": "header",
-      "content": "Styling"
-    },
-    {
-      "type": "range",
-      "id": "drawer_width",
-      "label": "Drawer width",
-      "min": 320,
-      "max": 500,
-      "step": 10,
-      "default": 420,
-      "unit": "px"
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "Background color",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Text color",
-      "default": "#333333"
-    },
-    {
-      "type": "color",
-      "id": "border_color",
-      "label": "Border color",
-      "default": "#e5e5e5"
-    },
-    {
-      "type": "color",
-      "id": "footer_background",
-      "label": "Footer background",
-      "default": "#fafafa"
-    },
-    {
-      "type": "color",
-      "id": "checkout_bg_color",
-      "label": "Checkout button color",
-      "default": "#000000"
-    },
-    {
-      "type": "color",
-      "id": "checkout_text_color",
-      "label": "Checkout text color",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "sale_price_color",
-      "label": "Sale price color",
-      "default": "#b12704"
-    },
-    {
-      "type": "header",
       "content": "Product Recommendations"
     },
     {
@@ -1694,6 +1688,16 @@
       "id": "recommendations_card_bg_color",
       "label": "Recommendation card background",
       "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Discount Code"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount_code",
+      "label": "Show discount code input",
+      "default": true
     }
   ]
 }
