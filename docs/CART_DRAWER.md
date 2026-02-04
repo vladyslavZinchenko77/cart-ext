@@ -2,11 +2,36 @@
 
 Custom cart drawer built on Web Components (`<simple-cart-drawer>`). Renders as an app block in `<body>`, hijacks the native theme cart drawer and replaces it. Works with any theme without modifying theme code. Feature logic (discount code, dynamic checkout, limit tag) ported from the boyzsh theme.
 
+## File Structure
+
+```
+extensions/cart-drawer-ext/
+├── assets/
+│   ├── cart-drawer.css                  — all styles (layout, animations, responsive)
+│   └── cart-drawer.js                   — SimpleCartDrawer Web Component class
+├── blocks/
+│   └── cart_drawer.liquid               — main block: HTML scaffold, snippet includes, schema
+├── snippets/
+│   ├── cart-drawer-item.liquid          — single cart item row (used in {% for item in cart.items %})
+│   ├── cart-drawer-shipping-bar.liquid  — free shipping progress bar
+│   ├── cart-drawer-discount.liquid      — discount code input + applied discounts
+│   ├── cart-drawer-recommendations.liquid — "You may also like" panel
+│   ├── icon-trash.liquid                — trash SVG icon
+│   ├── icon-close.liquid                — close (X) SVG icon
+│   ├── icon-minus.liquid                — minus SVG icon
+│   └── icon-plus.liquid                 — plus SVG icon
+├── locales/
+│   └── en.default.json
+└── shopify.extension.toml
+```
+
+**Architecture:** `cart_drawer.liquid` is the orchestrator — it sets up the `<simple-cart-drawer>` custom element with `data-*` attributes (settings from schema), includes snippets for each UI section, and loads `cart-drawer.js` via `asset_url`. All runtime logic lives in the JS file; Liquid handles only server-side rendering. The JS reads configuration exclusively from `data-*` attributes, so it has no Liquid dependencies.
+
 ## Implemented Features
 
 ### Discount Code
 
-Logic ported from the boyzsh theme (`assets/global.js` → `setupCartDrawerDiscount`), adapted for Web Component architecture.
+Logic ported from the boyzsh theme, adapted for Web Component architecture. Implementation in `assets/cart-drawer.js`, markup in `snippets/cart-drawer-discount.liquid`.
 
 **How it works:**
 1. User enters a promo code and clicks "Apply" (or presses Enter)
@@ -24,7 +49,7 @@ Logic ported from the boyzsh theme (`assets/global.js` → `setupCartDrawerDisco
 
 **Setting:** `show_discount_code` checkbox in Theme Editor (default: `true`). Hides the entire promo code section including applied discounts when unchecked.
 
-**Key methods in SimpleCartDrawer:**
+**Key methods in `assets/cart-drawer.js`:**
 - `handleApplyDiscount()` — main handler
 - `applyDiscountCode(code)` — API call + verification
 - `renderAppliedDiscounts(cart)` — renders applied discount badges
@@ -35,7 +60,7 @@ Logic ported from the boyzsh theme (`assets/global.js` → `setupCartDrawerDisco
 
 ### Dynamic Checkout Buttons (PayPal, Google Pay, Shop Pay)
 
-Logic ported from the boyzsh theme (`assets/cart-drawer.js`).
+Implementation in `assets/cart-drawer.js` (`loadAdditionalCheckout` method).
 
 **How it works:**
 1. On drawer open, `loadAdditionalCheckout()` is called
@@ -60,8 +85,8 @@ If the template is missing or no payment methods are configured — the containe
 Products tagged with `limit` hide the quantity selector — fixed at 1 unit.
 
 **How it works:**
-- Server render: Liquid checks `item.product.tags` for the `limit` tag
-- JS render (after cart updates): `fetchLimitInfoForNewItems()` fetches `/products/{handle}.js` and checks `product.tags.includes('limit')`
+- Server render: `snippets/cart-drawer-item.liquid` checks `item.product.tags` for the `limit` tag
+- JS render (after cart updates): `fetchLimitInfoForNewItems()` in `assets/cart-drawer.js` fetches `/products/{handle}.js` and checks `product.tags.includes('limit')`
 - If the tag is found — the quantity block (+/-) is hidden via the `hidden` CSS class
 
 **Storage:** `this.limitItems` — a Map where key = `item.key`, value = `boolean`
@@ -70,7 +95,7 @@ Products tagged with `limit` hide the quantity selector — fixed at 1 unit.
 
 ### Free Shipping Progress Bar
 
-Multi-segment progress bar that tracks cart total against configurable thresholds (e.g. free gift, free shipping, discount). Displays remaining amount to the next milestone and a success message when all milestones are reached.
+Multi-segment progress bar that tracks cart total against configurable thresholds (e.g. free gift, free shipping, discount). Displays remaining amount to the next milestone and a success message when all milestones are reached. Markup in `snippets/cart-drawer-shipping-bar.liquid`, runtime updates in `assets/cart-drawer.js`.
 
 **How it works:**
 1. Merchant configures 1–3 threshold sections in Theme Editor, each with a monetary value and label
@@ -103,7 +128,7 @@ Multi-segment progress bar that tracks cart total against configurable threshold
 | `shipping_bar_color` | color | `#05aff2` | Bar background color |
 | `shipping_bar_fill_color` | color | `#ffffff` | Segment fill color |
 
-**Key methods in SimpleCartDrawer:**
+**Key methods in `assets/cart-drawer.js`:**
 - `updateFreeShipping()` — recalculates segment fills and message on cart changes
 - Called from `open()` (drawer open) and `updateCartUI()` (after cart AJAX updates)
 
@@ -119,7 +144,7 @@ Multi-segment progress bar that tracks cart total against configurable threshold
 
 ### Product Recommendations ("You may also like")
 
-Side panel that appears to the left of the cart drawer on desktop, showing product recommendations based on items currently in the cart. Uses Shopify's Product Recommendations API.
+Side panel that appears to the left of the cart drawer on desktop, showing product recommendations based on items currently in the cart. Uses Shopify's Product Recommendations API. Markup in `snippets/cart-drawer-recommendations.liquid`, logic in `assets/cart-drawer.js`.
 
 **How it works:**
 1. When the drawer opens and the cart is not empty, `fetchRecommendations()` fires
@@ -152,7 +177,7 @@ Side panel that appears to the left of the cart drawer on desktop, showing produ
 | `recommendations_bg_color` | color | `#f5f5f5` | Panel background color |
 | `recommendations_card_bg_color` | color | `#ffffff` | Product card background color |
 
-**Key methods in SimpleCartDrawer:**
+**Key methods in `assets/cart-drawer.js`:**
 - `fetchRecommendations()` — fetches, deduplicates, caches, and renders recommendations
 - `renderRecommendations(products, cartProductIds)` — generates product card HTML
 - `addRecommendedToCart(variantId, buttonEl)` — adds recommended product, animates card removal, refreshes cart

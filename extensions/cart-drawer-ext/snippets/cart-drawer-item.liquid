@@ -1,0 +1,94 @@
+{% comment %}
+  Cart Drawer Item Snippet
+  Renders a single cart item row.
+  Required variables: item
+{% endcomment %}
+
+{% assign is_limit = false %}
+{% for tag in item.product.tags %}
+  {% if tag == 'limit' %}
+    {% assign is_limit = true %}
+  {% endif %}
+{% endfor %}
+
+<div
+  class="simple-cart-drawer__item"
+  data-line-item
+  data-line-key="{{ item.key }}"
+  data-is-limit="{{ is_limit }}"
+>
+  <div class="simple-cart-drawer__item-image">
+    {% if item.image %}
+      <img
+        src="{{ item.image | image_url: width: 200 }}"
+        alt="{{ item.title | escape }}"
+        width="100"
+        height="100"
+        loading="lazy"
+      >
+    {% else %}
+      <div class="simple-cart-drawer__item-placeholder"></div>
+    {% endif %}
+  </div>
+
+  <div class="simple-cart-drawer__item-details">
+    <div class="simple-cart-drawer__item-header">
+      <div class="simple-cart-drawer__item-info">
+        <h3 class="simple-cart-drawer__item-title">
+          <a href="{{ item.url }}">{{ item.product.title }}</a>
+        </h3>
+        {% if item.variant.title != 'Default Title' %}
+          <p class="simple-cart-drawer__item-variant">{{ item.variant.title }}</p>
+        {% endif %}
+        <div class="simple-cart-drawer__item-prices">
+          {% if item.original_line_price > item.final_line_price %}
+            <span class="simple-cart-drawer__item-price-compare">
+              {{ item.original_line_price | money }}
+            </span>
+          {% endif %}
+          <span class="simple-cart-drawer__item-price {% if item.original_line_price > item.final_line_price %}simple-cart-drawer__item-price--sale{% endif %}">
+            {{ item.final_line_price | money }}
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="simple-cart-drawer__remove"
+        data-remove-item
+        data-line-key="{{ item.key }}"
+        aria-label="Remove item"
+      >
+        {% render 'icon-trash' %}
+      </button>
+    </div>
+
+    <div class="simple-cart-drawer__item-actions">
+      <div class="simple-cart-drawer__quantity{% if is_limit %} hidden{% endif %}">
+        <button
+          type="button"
+          class="simple-cart-drawer__quantity-btn"
+          data-decrease-qty
+          data-line-key="{{ item.key }}"
+          aria-label="Decrease quantity"
+        >
+          {% render 'icon-minus' %}
+        </button>
+        <span
+          class="simple-cart-drawer__quantity-value"
+          data-quantity-value
+        >
+          {{ item.quantity }}
+        </span>
+        <button
+          type="button"
+          class="simple-cart-drawer__quantity-btn"
+          data-increase-qty
+          data-line-key="{{ item.key }}"
+          aria-label="Increase quantity"
+        >
+          {% render 'icon-plus' %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
