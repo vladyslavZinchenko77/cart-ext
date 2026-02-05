@@ -14,6 +14,7 @@
       this.recommendationsAddText = this.dataset.recommendationsAddText || '+ Add';
       this.recommendationsPanel = this.querySelector('[data-recommendations-panel]');
       this.recommendationsList = this.querySelector('[data-recommendations-list]');
+      this.recommendationsMobileList = this.querySelector('[data-recommendations-mobile-list]');
       this.recommendationsCache = null;
       this.recommendationsCacheKey = null;
 
@@ -92,7 +93,9 @@
       cartEvents.forEach(eventName => {
         document.addEventListener(eventName, () => {
           if (this.autoOpen) {
-            this.refreshCart().then(() => this.open());
+            // Open drawer immediately, refresh data in background
+            this.open();
+            this.refreshCart();
           }
         });
       });
@@ -123,9 +126,9 @@
 
         if (url && url.toString().includes('/cart/add')) {
           result.then(() => {
-            setTimeout(() => {
-              self.refreshCart().then(() => self.open());
-            }, 100);
+            // Open drawer immediately, refresh data in background
+            self.open();
+            self.refreshCart();
           });
         }
 
@@ -143,9 +146,9 @@
       XMLHttpRequest.prototype.send = function(body) {
         if (this._url && this._url.includes('/cart/add')) {
           this.addEventListener('load', () => {
-            setTimeout(() => {
-              self.refreshCart().then(() => self.open());
-            }, 100);
+            // Open drawer immediately, refresh data in background
+            self.open();
+            self.refreshCart();
           });
         }
         return originalXHRSend.apply(this, arguments);
@@ -472,8 +475,10 @@
         const result = await response.json();
         console.log('[Cart Drawer] Added to cart:', result);
 
-        await this.refreshCart();
+        // Open drawer immediately for instant feedback
         this.open();
+        // Refresh cart data in background
+        this.refreshCart();
 
       } catch (error) {
         console.error('[Cart Drawer] Add to cart error:', error);
@@ -522,10 +527,12 @@
       var itemsContainer = this.querySelector('.simple-cart-drawer__items');
       const content = this.querySelector('[data-cart-content]');
       const inner = this.querySelector('.simple-cart-drawer__inner');
+      const mobileRecommendations = this.querySelector('[data-recommendations-mobile]');
 
       if (cart.item_count === 0) {
         if (footer) footer.style.display = 'none';
         if (itemsContainer) itemsContainer.style.display = 'none';
+        if (mobileRecommendations) mobileRecommendations.style.display = 'none';
         if (content && !content.querySelector('.simple-cart-drawer__empty')) {
           content.innerHTML = '\
             <div class="simple-cart-drawer__empty">\
@@ -578,6 +585,7 @@
 
         if (footer) footer.style.display = '';
         if (itemsContainer) itemsContainer.style.display = '';
+        if (mobileRecommendations) mobileRecommendations.style.display = '';
       }
 
       // Update applied discounts
@@ -795,7 +803,10 @@
     // -- Recommendations ("You may also like") --
 
     async fetchRecommendations() {
-      if (!this.recommendationsList) return;
+      const hasDesktopList = !!this.recommendationsList;
+      const hasMobileList = !!this.recommendationsMobileList;
+
+      if (!hasDesktopList && !hasMobileList) return;
 
       try {
         // Get current cart
@@ -803,7 +814,8 @@
         const cart = await cartResponse.json();
 
         if (cart.item_count === 0) {
-          this.recommendationsList.innerHTML = '';
+          if (hasDesktopList) this.recommendationsList.innerHTML = '';
+          if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
           return;
         }
 
@@ -818,7 +830,9 @@
         }
 
         // Show loader
-        this.recommendationsList.innerHTML = '<div class="simple-cart-drawer__rec-loader"></div>';
+        const loaderHtml = '<div class="simple-cart-drawer__rec-loader"></div>';
+        if (hasDesktopList) this.recommendationsList.innerHTML = loaderHtml;
+        if (hasMobileList) this.recommendationsMobileList.innerHTML = loaderHtml;
 
         // Fetch recommendations for each cart product
         const fetchPromises = cart.items.map(item =>
@@ -851,15 +865,20 @@
         this.renderRecommendations(limitedProducts, cartProductIds);
       } catch (error) {
         console.error('[Cart Drawer] Error fetching recommendations:', error);
-        this.recommendationsList.innerHTML = '';
+        if (this.recommendationsList) this.recommendationsList.innerHTML = '';
+        if (this.recommendationsMobileList) this.recommendationsMobileList.innerHTML = '';
       }
     }
 
     renderRecommendations(products, cartProductIds) {
-      if (!this.recommendationsList) return;
+      const hasDesktopList = !!this.recommendationsList;
+      const hasMobileList = !!this.recommendationsMobileList;
+
+      if (!hasDesktopList && !hasMobileList) return;
 
       if (!products || products.length === 0) {
-        this.recommendationsList.innerHTML = '';
+        if (hasDesktopList) this.recommendationsList.innerHTML = '';
+        if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
         return;
       }
 
@@ -869,40 +888,73 @@
         : products;
 
       if (filtered.length === 0) {
-        this.recommendationsList.innerHTML = '';
+        if (hasDesktopList) this.recommendationsList.innerHTML = '';
+        if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
         return;
       }
 
-      this.recommendationsList.innerHTML = filtered.map(product => {
-        const variant = product.variants?.[0];
-        if (!variant) return '';
+      // Desktop version (vertical list with horizontal card layout)
+      if (hasDesktopList) {
+        this.recommendationsList.innerHTML = filtered.map(product => {
+          const variant = product.variants?.[0];
+          if (!variant) return '';
 
-        const hasComparePrice = product.compare_at_price && product.compare_at_price > product.price;
-        const image = product.featured_image || product.images?.[0];
+          const hasComparePrice = product.compare_at_price && product.compare_at_price > product.price;
+          const image = product.featured_image || product.images?.[0];
 
-        return '\
-          <div class="simple-cart-drawer__rec-card" data-rec-product-id="' + product.id + '">\
-            <div class="simple-cart-drawer__rec-image">' +
-              (image ? '<img src="' + image + '" alt="' + this.escapeHtml(product.title) + '" width="70" height="70" loading="lazy">' : '') +
-            '</div>\
-            <div class="simple-cart-drawer__rec-info">\
-              <h4 class="simple-cart-drawer__rec-name">\
-                <a href="' + product.url + '">' + this.escapeHtml(product.title) + '</a>\
-              </h4>\
-              <div class="simple-cart-drawer__rec-prices">' +
-                (hasComparePrice ? '<span class="simple-cart-drawer__rec-price-compare">' + this.formatMoney(product.compare_at_price) + '</span>' : '') +
-                '<span class="simple-cart-drawer__rec-price ' + (hasComparePrice ? 'simple-cart-drawer__rec-price--sale' : '') + '">' + this.formatMoney(product.price) + '</span>\
+          return '\
+            <div class="simple-cart-drawer__rec-card" data-rec-product-id="' + product.id + '">\
+              <div class="simple-cart-drawer__rec-image">' +
+                (image ? '<img src="' + image + '" alt="' + this.escapeHtml(product.title) + '" width="70" height="70" loading="lazy">' : '') +
+              '</div>\
+              <div class="simple-cart-drawer__rec-info">\
+                <h4 class="simple-cart-drawer__rec-name">\
+                  <a href="' + product.url + '">' + this.escapeHtml(product.title) + '</a>\
+                </h4>\
+                <div class="simple-cart-drawer__rec-prices">' +
+                  (hasComparePrice ? '<span class="simple-cart-drawer__rec-price-compare">' + this.formatMoney(product.compare_at_price) + '</span>' : '') +
+                  '<span class="simple-cart-drawer__rec-price ' + (hasComparePrice ? 'simple-cart-drawer__rec-price--sale' : '') + '">' + this.formatMoney(product.price) + '</span>\
+                </div>\
+                <button type="button" class="simple-cart-drawer__rec-add-btn" data-add-recommended data-variant-id="' + variant.id + '">' + this.recommendationsAddText + '</button>\
               </div>\
-              <button type="button" class="simple-cart-drawer__rec-add-btn" data-add-recommended data-variant-id="' + variant.id + '">' + this.recommendationsAddText + '</button>\
-            </div>\
-          </div>';
-      }).join('');
+            </div>';
+        }).join('');
+      }
+
+      // Mobile version (horizontal slider with horizontal card layout)
+      if (hasMobileList) {
+        this.recommendationsMobileList.innerHTML = filtered.map(product => {
+          const variant = product.variants?.[0];
+          if (!variant) return '';
+
+          const hasComparePrice = product.compare_at_price && product.compare_at_price > product.price;
+          const image = product.featured_image || product.images?.[0];
+
+          return '\
+            <div class="simple-cart-drawer__rec-card-mobile" data-rec-product-id="' + product.id + '">\
+              <div class="simple-cart-drawer__rec-card-mobile-image">' +
+                (image ? '<img src="' + image + '" alt="' + this.escapeHtml(product.title) + '" width="70" height="70" loading="lazy">' : '') +
+              '</div>\
+              <div class="simple-cart-drawer__rec-card-mobile-info">\
+                <h4 class="simple-cart-drawer__rec-card-mobile-name">\
+                  <a href="' + product.url + '">' + this.escapeHtml(product.title) + '</a>\
+                </h4>\
+                <div class="simple-cart-drawer__rec-card-mobile-prices">' +
+                  (hasComparePrice ? '<span class="simple-cart-drawer__rec-card-mobile-price-compare">' + this.formatMoney(product.compare_at_price) + '</span>' : '') +
+                  '<span class="simple-cart-drawer__rec-card-mobile-price ' + (hasComparePrice ? 'simple-cart-drawer__rec-card-mobile-price--sale' : '') + '">' + this.formatMoney(product.price) + '</span>\
+                </div>\
+                <button type="button" class="simple-cart-drawer__rec-card-mobile-add-btn" data-add-recommended data-variant-id="' + variant.id + '">' + this.recommendationsAddText + '</button>\
+              </div>\
+            </div>';
+        }).join('');
+      }
     }
 
     async addRecommendedToCart(variantId, buttonEl) {
       if (!variantId) return;
 
-      const card = buttonEl?.closest('.simple-cart-drawer__rec-card');
+      // Support both desktop and mobile cards
+      const card = buttonEl?.closest('.simple-cart-drawer__rec-card') || buttonEl?.closest('.simple-cart-drawer__rec-card-mobile');
       buttonEl?.classList.add('is-loading');
       card?.classList.add('is-loading');
 
