@@ -92,6 +92,26 @@
         {% endif %}
       </div>
 
+      <!-- Mobile Recommendations (horizontal slider) -->
+      {% if block.settings.enable_recommendations %}
+        <div
+          class="simple-cart-drawer__recommendations-mobile"
+          data-recommendations-mobile
+          style="
+            --cart-recommendations-bg: {{ block.settings.recommendations_bg_color | default: '#f5f5f5' }};
+            --cart-recommendations-card-bg: {{ block.settings.recommendations_card_bg_color | default: '#ffffff' }};
+            {% if cart.item_count == 0 %}display: none;{% endif %}
+          "
+        >
+          <h3 class="simple-cart-drawer__recommendations-mobile-title">
+            {{ block.settings.recommendations_title | default: 'You may also like' }}
+          </h3>
+          <div class="simple-cart-drawer__recommendations-mobile-slider" data-recommendations-mobile-list>
+            <div class="simple-cart-drawer__rec-loader"></div>
+          </div>
+        </div>
+      {% endif %}
+
       <!-- Footer -->
       {% if cart.item_count > 0 %}
         <div class="simple-cart-drawer__footer">
