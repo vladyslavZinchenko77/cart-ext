@@ -93,7 +93,9 @@
       cartEvents.forEach(eventName => {
         document.addEventListener(eventName, () => {
           if (this.autoOpen) {
-            this.refreshCart().then(() => this.open());
+            // Open drawer immediately, refresh data in background
+            this.open();
+            this.refreshCart();
           }
         });
       });
@@ -124,9 +126,9 @@
 
         if (url && url.toString().includes('/cart/add')) {
           result.then(() => {
-            setTimeout(() => {
-              self.refreshCart().then(() => self.open());
-            }, 100);
+            // Open drawer immediately, refresh data in background
+            self.open();
+            self.refreshCart();
           });
         }
 
@@ -144,9 +146,9 @@
       XMLHttpRequest.prototype.send = function(body) {
         if (this._url && this._url.includes('/cart/add')) {
           this.addEventListener('load', () => {
-            setTimeout(() => {
-              self.refreshCart().then(() => self.open());
-            }, 100);
+            // Open drawer immediately, refresh data in background
+            self.open();
+            self.refreshCart();
           });
         }
         return originalXHRSend.apply(this, arguments);
@@ -473,8 +475,10 @@
         const result = await response.json();
         console.log('[Cart Drawer] Added to cart:', result);
 
-        await this.refreshCart();
+        // Open drawer immediately for instant feedback
         this.open();
+        // Refresh cart data in background
+        this.refreshCart();
 
       } catch (error) {
         console.error('[Cart Drawer] Add to cart error:', error);
