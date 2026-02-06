@@ -18,6 +18,18 @@
       this.recommendationsCache = null;
       this.recommendationsCacheKey = null;
 
+      // Customizable text strings (from Liquid settings via data attributes)
+      this.texts = {
+        empty: this.dataset.emptyText || 'Your cart is currently empty.',
+        continueShopping: this.dataset.continueText || 'Continue shopping',
+        continueUrl: this.dataset.continueUrl || '/collections/all',
+        productLabel: this.dataset.productLabel || 'PRODUCT',
+        totalLabel: this.dataset.totalLabel || 'TOTAL',
+        subtotal: this.dataset.subtotalText || 'Estimated subtotal',
+        checkout: this.dataset.checkoutText || 'Check out',
+        checkoutUrl: this.dataset.checkoutUrl || '/checkout',
+      };
+
       // Store limit items info (product_id -> isLimit)
       this.limitItems = new Map();
 
@@ -254,16 +266,6 @@
         }
       }
 
-      // Intercept cart-drawer custom element
-      if (customElements.get('cart-drawer')) {
-        const originalCartDrawer = customElements.get('cart-drawer');
-        class DisabledCartDrawer extends originalCartDrawer {
-          open() { document.querySelector('simple-cart-drawer')?.open(); }
-          show() { document.querySelector('simple-cart-drawer')?.open(); }
-        }
-        // Note: can't redefine, but we removed elements above
-      }
-
       // Block common cart drawer triggers
       const self = this;
       document.addEventListener('click', (e) => {
@@ -311,14 +313,6 @@
         }
       }, true);
 
-      // Intercept fetch requests to cart page (some themes use AJAX)
-      const originalFetch = window.fetch;
-      window.fetch = function(url, options) {
-        // Let cart API calls through, just intercept page navigation
-        return originalFetch.apply(this, arguments);
-      };
-
-      console.log('[Cart Drawer Extension] Native cart drawers disabled');
     }
 
     async open() {
@@ -454,8 +448,6 @@
           data.quantity = 1;
         }
 
-        console.log('[Cart Drawer] Adding to cart:', data);
-
         const response = await fetch('/cart/add.js', {
           method: 'POST',
           headers: {
@@ -467,13 +459,11 @@
 
         if (!response.ok) {
           const errorData = await response.json();
-          console.error('[Cart Drawer] Add to cart failed:', errorData);
-          alert(errorData.description || 'Could not add to cart');
+          this.showNotification(errorData.description || 'Could not add to cart', 'error');
           return;
         }
 
-        const result = await response.json();
-        console.log('[Cart Drawer] Added to cart:', result);
+        await response.json();
 
         // Open drawer immediately for instant feedback
         this.open();
@@ -536,8 +526,8 @@
         if (content && !content.querySelector('.simple-cart-drawer__empty')) {
           content.innerHTML = '\
             <div class="simple-cart-drawer__empty">\
-              <p>Your cart is currently empty.</p>\
-              <a href="/collections/all" class="simple-cart-drawer__continue-link">Continue shopping</a>\
+              <p>' + this.escapeHtml(this.texts.empty) + '</p>\
+              <a href="' + this.texts.continueUrl + '" class="simple-cart-drawer__continue-link">' + this.escapeHtml(this.texts.continueShopping) + '</a>\
             </div>\
           ';
         }
@@ -549,8 +539,8 @@
 
           content.innerHTML = '\
             <div class="simple-cart-drawer__table-header">\
-              <span class="simple-cart-drawer__col-product">PRODUCT</span>\
-              <span class="simple-cart-drawer__col-total">TOTAL</span>\
+              <span class="simple-cart-drawer__col-product">' + this.escapeHtml(this.texts.productLabel) + '</span>\
+              <span class="simple-cart-drawer__col-total">' + this.escapeHtml(this.texts.totalLabel) + '</span>\
             </div>\
             <div class="simple-cart-drawer__items" data-cart-items></div>\
           ';
@@ -573,11 +563,11 @@
               '</div>'
             : '') +
             '<div class="simple-cart-drawer__subtotal">' +
-              '<span class="simple-cart-drawer__subtotal-label">Estimated subtotal</span>' +
+              '<span class="simple-cart-drawer__subtotal-label">' + this.escapeHtml(this.texts.subtotal) + '</span>' +
               '<span class="simple-cart-drawer__subtotal-value" data-cart-subtotal>' + this.formatMoney(cart.total_price) + '</span>' +
             '</div>' +
             '<div class="simple-cart-drawer__savings" data-cart-savings style="display:none"></div>' +
-            '<a href="/checkout" class="simple-cart-drawer__checkout-btn">Check out</a>' +
+            '<a href="' + this.texts.checkoutUrl + '" class="simple-cart-drawer__checkout-btn">' + this.escapeHtml(this.texts.checkout) + '</a>' +
             '<div class="simple-cart-drawer__additional-checkout" data-additional-checkout></div>';
           inner.appendChild(footer);
           this.loadAdditionalCheckout();
@@ -970,8 +960,7 @@
 
         if (!response.ok) {
           const errorData = await response.json();
-          console.error('[Cart Drawer] Add recommended failed:', errorData);
-          alert(errorData.description || 'Could not add to cart');
+          this.showNotification(errorData.description || 'Could not add to cart', 'error');
           return;
         }
 
@@ -1172,6 +1161,23 @@
       if (insertBefore) {
         insertBefore.insertAdjacentHTML('beforebegin', html);
       }
+    }
+
+    showNotification(message, type) {
+      const existing = this.querySelector('.simple-cart-drawer__notification');
+      if (existing) existing.remove();
+
+      const el = document.createElement('div');
+      el.className = 'simple-cart-drawer__notification simple-cart-drawer__notification--' + (type || 'error');
+      el.setAttribute('role', 'alert');
+      el.textContent = message;
+
+      const content = this.querySelector('[data-cart-content]');
+      if (content) {
+        content.insertAdjacentElement('beforebegin', el);
+      }
+
+      setTimeout(() => el.remove(), 4000);
     }
 
     escapeHtml(text) {
