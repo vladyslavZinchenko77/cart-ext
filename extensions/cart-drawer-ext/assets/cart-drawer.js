@@ -313,7 +313,6 @@
         }
       }, true);
 
-      console.log('[Cart Drawer Extension] Native cart drawers disabled');
     }
 
     async open() {
@@ -449,8 +448,6 @@
           data.quantity = 1;
         }
 
-        console.log('[Cart Drawer] Adding to cart:', data);
-
         const response = await fetch('/cart/add.js', {
           method: 'POST',
           headers: {
@@ -462,13 +459,11 @@
 
         if (!response.ok) {
           const errorData = await response.json();
-          console.error('[Cart Drawer] Add to cart failed:', errorData);
-          alert(errorData.description || 'Could not add to cart');
+          this.showNotification(errorData.description || 'Could not add to cart', 'error');
           return;
         }
 
-        const result = await response.json();
-        console.log('[Cart Drawer] Added to cart:', result);
+        await response.json();
 
         // Open drawer immediately for instant feedback
         this.open();
@@ -965,8 +960,7 @@
 
         if (!response.ok) {
           const errorData = await response.json();
-          console.error('[Cart Drawer] Add recommended failed:', errorData);
-          alert(errorData.description || 'Could not add to cart');
+          this.showNotification(errorData.description || 'Could not add to cart', 'error');
           return;
         }
 
@@ -1167,6 +1161,23 @@
       if (insertBefore) {
         insertBefore.insertAdjacentHTML('beforebegin', html);
       }
+    }
+
+    showNotification(message, type) {
+      const existing = this.querySelector('.simple-cart-drawer__notification');
+      if (existing) existing.remove();
+
+      const el = document.createElement('div');
+      el.className = 'simple-cart-drawer__notification simple-cart-drawer__notification--' + (type || 'error');
+      el.setAttribute('role', 'alert');
+      el.textContent = message;
+
+      const content = this.querySelector('[data-cart-content]');
+      if (content) {
+        content.insertAdjacentElement('beforebegin', el);
+      }
+
+      setTimeout(() => el.remove(), 4000);
     }
 
     escapeHtml(text) {
