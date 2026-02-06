@@ -159,6 +159,9 @@
             {% endif %}
           </div>
 
+          <!-- Currency Notice (shown when customer currency is not USD) -->
+          <div class="simple-cart-drawer__currency-notice" data-currency-notice style="display:none"></div>
+
           <!-- Checkout Button -->
           <a
             href="{{ routes.cart_url | append: '/checkout' }}"

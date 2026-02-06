@@ -329,6 +329,7 @@
         const response = await fetch('/cart.js');
         const cart = await response.json();
         this.updateFreeShipping(cart);
+        this.updateCurrencyNotice(cart);
       } catch (error) {
         console.error('Error fetching cart on open:', error);
       }
@@ -567,6 +568,7 @@
               '<span class="simple-cart-drawer__subtotal-value" data-cart-subtotal>' + this.formatMoney(cart.total_price) + '</span>' +
             '</div>' +
             '<div class="simple-cart-drawer__savings" data-cart-savings style="display:none"></div>' +
+            '<div class="simple-cart-drawer__currency-notice" data-currency-notice style="display:none"></div>' +
             '<a href="' + this.texts.checkoutUrl + '" class="simple-cart-drawer__checkout-btn">' + this.escapeHtml(this.texts.checkout) + '</a>' +
             '<div class="simple-cart-drawer__additional-checkout" data-additional-checkout></div>';
           inner.appendChild(footer);
@@ -577,6 +579,9 @@
         if (itemsContainer) itemsContainer.style.display = '';
         if (mobileRecommendations) mobileRecommendations.style.display = '';
       }
+
+      // Update currency notice
+      this.updateCurrencyNotice(cart);
 
       // Update applied discounts
       this.renderAppliedDiscounts(cart);
@@ -1131,6 +1136,49 @@
       } else {
         savingsEl.style.display = 'none';
       }
+    }
+
+    updateCurrencyNotice(cart) {
+      const noticeEl = this.querySelector('[data-currency-notice]');
+      if (!noticeEl) return;
+
+      // Determine customer's active currency
+      var activeCurrency = 'USD';
+      if (window.EXCHANGE && window.EXCHANGE.current_currency) {
+        activeCurrency = window.EXCHANGE.current_currency;
+      } else if (document.documentElement.dataset.currency) {
+        activeCurrency = document.documentElement.dataset.currency;
+      } else if (window.Shopify?.currency?.active) {
+        activeCurrency = window.Shopify.currency.active;
+      } else if (cart.currency) {
+        activeCurrency = cart.currency;
+      }
+
+      if (activeCurrency === 'USD') {
+        noticeEl.style.display = 'none';
+        return;
+      }
+
+      // Calculate USD subtotal
+      var usdCents = cart.total_price;
+
+      if (cart.currency && cart.currency === 'USD') {
+        // Cart prices already in USD (theme uses client-side conversion like EXCHANGE)
+        usdCents = cart.total_price;
+      } else if (window.Shopify?.currency?.rate && window.Shopify.currency.rate > 0) {
+        // Shopify Markets: convert back to USD using rate
+        usdCents = Math.round(cart.total_price / window.Shopify.currency.rate);
+      } else if (window.EXCHANGE && window.EXCHANGE.currencies) {
+        // EXCHANGE object: use rate to convert back
+        var curData = window.EXCHANGE.currencies[activeCurrency];
+        if (curData && curData.rate && curData.rate > 0) {
+          usdCents = Math.round(cart.total_price / curData.rate);
+        }
+      }
+
+      var usdFormatted = '$' + (usdCents / 100).toFixed(2);
+      noticeEl.textContent = 'Checkout will be in USD, your subtotal is ' + usdFormatted;
+      noticeEl.style.display = '';
     }
 
     renderAppliedDiscounts(cart) {
