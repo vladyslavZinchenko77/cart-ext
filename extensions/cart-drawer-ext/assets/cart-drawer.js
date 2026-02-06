@@ -266,16 +266,6 @@
         }
       }
 
-      // Intercept cart-drawer custom element
-      if (customElements.get('cart-drawer')) {
-        const originalCartDrawer = customElements.get('cart-drawer');
-        class DisabledCartDrawer extends originalCartDrawer {
-          open() { document.querySelector('simple-cart-drawer')?.open(); }
-          show() { document.querySelector('simple-cart-drawer')?.open(); }
-        }
-        // Note: can't redefine, but we removed elements above
-      }
-
       // Block common cart drawer triggers
       const self = this;
       document.addEventListener('click', (e) => {
@@ -322,13 +312,6 @@
           }
         }
       }, true);
-
-      // Intercept fetch requests to cart page (some themes use AJAX)
-      const originalFetch = window.fetch;
-      window.fetch = function(url, options) {
-        // Let cart API calls through, just intercept page navigation
-        return originalFetch.apply(this, arguments);
-      };
 
       console.log('[Cart Drawer Extension] Native cart drawers disabled');
     }
