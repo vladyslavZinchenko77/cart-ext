@@ -18,6 +18,18 @@
       this.recommendationsCache = null;
       this.recommendationsCacheKey = null;
 
+      // Customizable text strings (from Liquid settings via data attributes)
+      this.texts = {
+        empty: this.dataset.emptyText || 'Your cart is currently empty.',
+        continueShopping: this.dataset.continueText || 'Continue shopping',
+        continueUrl: this.dataset.continueUrl || '/collections/all',
+        productLabel: this.dataset.productLabel || 'PRODUCT',
+        totalLabel: this.dataset.totalLabel || 'TOTAL',
+        subtotal: this.dataset.subtotalText || 'Estimated subtotal',
+        checkout: this.dataset.checkoutText || 'Check out',
+        checkoutUrl: this.dataset.checkoutUrl || '/checkout',
+      };
+
       // Store limit items info (product_id -> isLimit)
       this.limitItems = new Map();
 
@@ -536,8 +548,8 @@
         if (content && !content.querySelector('.simple-cart-drawer__empty')) {
           content.innerHTML = '\
             <div class="simple-cart-drawer__empty">\
-              <p>Your cart is currently empty.</p>\
-              <a href="/collections/all" class="simple-cart-drawer__continue-link">Continue shopping</a>\
+              <p>' + this.escapeHtml(this.texts.empty) + '</p>\
+              <a href="' + this.texts.continueUrl + '" class="simple-cart-drawer__continue-link">' + this.escapeHtml(this.texts.continueShopping) + '</a>\
             </div>\
           ';
         }
@@ -549,8 +561,8 @@
 
           content.innerHTML = '\
             <div class="simple-cart-drawer__table-header">\
-              <span class="simple-cart-drawer__col-product">PRODUCT</span>\
-              <span class="simple-cart-drawer__col-total">TOTAL</span>\
+              <span class="simple-cart-drawer__col-product">' + this.escapeHtml(this.texts.productLabel) + '</span>\
+              <span class="simple-cart-drawer__col-total">' + this.escapeHtml(this.texts.totalLabel) + '</span>\
             </div>\
             <div class="simple-cart-drawer__items" data-cart-items></div>\
           ';
@@ -573,11 +585,11 @@
               '</div>'
             : '') +
             '<div class="simple-cart-drawer__subtotal">' +
-              '<span class="simple-cart-drawer__subtotal-label">Estimated subtotal</span>' +
+              '<span class="simple-cart-drawer__subtotal-label">' + this.escapeHtml(this.texts.subtotal) + '</span>' +
               '<span class="simple-cart-drawer__subtotal-value" data-cart-subtotal>' + this.formatMoney(cart.total_price) + '</span>' +
             '</div>' +
             '<div class="simple-cart-drawer__savings" data-cart-savings style="display:none"></div>' +
-            '<a href="/checkout" class="simple-cart-drawer__checkout-btn">Check out</a>' +
+            '<a href="' + this.texts.checkoutUrl + '" class="simple-cart-drawer__checkout-btn">' + this.escapeHtml(this.texts.checkout) + '</a>' +
             '<div class="simple-cart-drawer__additional-checkout" data-additional-checkout></div>';
           inner.appendChild(footer);
           this.loadAdditionalCheckout();

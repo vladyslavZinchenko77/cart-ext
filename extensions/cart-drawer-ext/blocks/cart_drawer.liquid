@@ -13,6 +13,14 @@
   data-enable-recommendations="{{ block.settings.enable_recommendations }}"
   data-recommendations-limit="{{ block.settings.recommendations_limit | default: 6 }}"
   data-recommendations-add-text="{{ block.settings.recommendations_add_text | default: '+ Add' | escape }}"
+  data-empty-text="{{ block.settings.empty_text | default: 'Your cart is currently empty.' | escape }}"
+  data-continue-text="{{ block.settings.continue_text | default: 'Continue shopping' | escape }}"
+  data-continue-url="{{ routes.all_products_collection_url }}"
+  data-product-label="{{ block.settings.product_label | default: 'PRODUCT' | escape }}"
+  data-total-label="{{ block.settings.total_label | default: 'TOTAL' | escape }}"
+  data-subtotal-text="{{ block.settings.subtotal_text | default: 'Estimated subtotal' | escape }}"
+  data-checkout-text="{{ block.settings.checkout_text | default: 'Check out' | escape }}"
+  data-checkout-url="{{ routes.cart_url | append: '/checkout' }}"
   style="
     --cart-drawer-width: {{ block.settings.drawer_width }}px;
     --cart-drawer-bg: {{ block.settings.background_color }};
@@ -122,7 +130,7 @@
           <!-- Subtotal -->
           <div class="simple-cart-drawer__subtotal">
             <span class="simple-cart-drawer__subtotal-label">
-              Estimated subtotal
+              {{ block.settings.subtotal_text | default: 'Estimated subtotal' }}
             </span>
             <span
               class="simple-cart-drawer__subtotal-value"
@@ -156,7 +164,7 @@
             href="{{ routes.cart_url | append: '/checkout' }}"
             class="simple-cart-drawer__checkout-btn"
           >
-            Check out
+            {{ block.settings.checkout_text | default: 'Check out' }}
           </a>
 
           <!-- Dynamic Checkout Buttons (PayPal, Google Pay, Shop Pay, etc.) -->
