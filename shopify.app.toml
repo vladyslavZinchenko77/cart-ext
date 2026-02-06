@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "bc8cadefae492db3d5c7e454884d8c1e"
-name = "boyzsh-cart-drawer"
+client_id = "a386b22576dcc0bc28733573f0b916c9"
+name = "boyzsh-cart-drawer-dev"
 application_url = "https://shopify.dev/apps/default-app-home"
 embedded = true
 
