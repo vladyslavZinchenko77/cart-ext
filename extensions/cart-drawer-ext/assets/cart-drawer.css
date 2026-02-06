@@ -594,6 +594,18 @@ cart-notification,
   margin-bottom: 16px;
 }
 
+/* Currency notice (shown when customer currency is not USD) */
+.simple-cart-drawer__currency-notice {
+  font-weight: 300;
+  margin-top: 10px;
+  border: 1px solid var(--cart-drawer-border, #e5e5e5);
+  text-align: center;
+  padding: 10px;
+  font-size: 80%;
+  margin-bottom: 4px;
+  color: var(--cart-drawer-text, #333333);
+}
+
 /* Checkout Button */
 .simple-cart-drawer__checkout-btn {
   display: block;

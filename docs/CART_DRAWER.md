@@ -142,6 +142,36 @@ Multi-segment progress bar that tracks cart total against configurable threshold
 
 ---
 
+### USD Currency Notice
+
+Displays a message "Checkout will be in USD, your subtotal is $XX.XX" when the customer's active currency is not USD. Ported from the boyzsh theme (where it uses CSS `::after` on `.cart-drawer__footer`). In the extension, implemented as a real HTML element with JS-based currency detection for reliability.
+
+**How it works:**
+1. On drawer open and on every cart update, `updateCurrencyNotice(cart)` runs
+2. Determines the customer's active currency by checking (in priority order):
+   - `window.EXCHANGE.current_currency` (boyzsh theme's client-side currency converter)
+   - `document.documentElement.dataset.currency` (HTML `data-currency` attribute set by theme)
+   - `window.Shopify.currency.active` (Shopify Markets)
+   - `cart.currency` (from `/cart.js` response)
+3. If currency is USD — the notice is hidden
+4. If not USD — calculates the USD subtotal and displays the message
+
+**USD price calculation:**
+- If `cart.currency === 'USD'` — `cart.total_price` is already in USD (boyzsh production store uses client-side conversion, Cart API always returns USD)
+- If `Shopify.currency.rate` is available — divides by rate to convert back to USD (Shopify Markets)
+- If `EXCHANGE.currencies[currency].rate` is available — divides by rate (EXCHANGE fallback)
+
+**Position:** between the savings display and the checkout button in the cart footer.
+
+**Key method in `assets/cart-drawer.js`:**
+- `updateCurrencyNotice(cart)` — determines currency, calculates USD total, shows/hides notice
+- Called from `open()` and `updateCartUI()`
+
+**UI structure:**
+- `.simple-cart-drawer__currency-notice` — bordered box with centered text, styled to match the boyzsh theme implementation
+
+---
+
 ### Product Recommendations ("You may also like")
 
 Side panel that appears to the left of the cart drawer on desktop, showing product recommendations based on items currently in the cart. Uses Shopify's Product Recommendations API. Markup in `snippets/cart-drawer-recommendations.liquid`, logic in `assets/cart-drawer.js`.
