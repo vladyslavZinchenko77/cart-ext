@@ -31,7 +31,7 @@ cart-notification,
   right: 0;
   bottom: 0;
   width: 100%;
-  max-width: var(--cart-drawer-width, 420px);
+  max-width: none;
   height: 100vh;
   height: 100dvh;
   max-height: none;
@@ -99,7 +99,7 @@ cart-notification,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px;
+  padding: 0 24px;
 }
 
 .simple-cart-drawer__title {
@@ -138,7 +138,7 @@ cart-notification,
 /* Free Shipping Progress Bar */
 .simple-cart-drawer__free-shipping {
   background-color: var(--shipping-bar-bg, #05aff2);
-  padding: 10px 16px 12px;
+  padding: 10px 16px 10px;
   margin: 0 0 4px;
 }
 
@@ -214,8 +214,8 @@ cart-notification,
   text-align: center;
   color: var(--cart-drawer-text, #000);
   font-size: 13px;
-  margin-top: 8px;
-  padding: 8px 16px 0;
+  /* margin-top: 8px; */
+  padding: 4px 4px 0;
 }
 
 /* Content */
@@ -229,7 +229,7 @@ cart-notification,
 .simple-cart-drawer__table-header {
   display: flex;
   justify-content: space-between;
-  padding: 16px 24px 12px;
+  padding: 4px 24px 4px;
   font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
@@ -457,7 +457,7 @@ cart-notification,
   display: block;
   font-size: 16px;
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   color: var(--cart-drawer-text, #333333);
 }
 
@@ -724,6 +724,10 @@ cart-notification,
 }
 
 @media (min-width: 769px) {
+  .simple-cart-drawer__dialog {
+    max-width: var(--cart-drawer-width, 420px);
+  }
+
   .simple-cart-drawer__recommendations {
     display: flex;
   }
@@ -919,7 +923,7 @@ cart-notification,
   font-size: 16px;
   font-weight: 600;
   text-align: center;
-  padding: 0 16px 12px;
+  padding: 0 16px 8px;
   margin: 0;
   color: var(--cart-drawer-text, #333333);
 }
@@ -957,7 +961,7 @@ cart-notification,
   display: flex;
   flex-direction: row;
   gap: 10px;
-  padding: 12px;
+  padding:  0 12px;
   background: var(--cart-recommendations-card-bg, #ffffff);
   border-radius: 8px;
   scroll-snap-align: start;
@@ -1013,8 +1017,9 @@ cart-notification,
 
 .simple-cart-drawer__rec-card-mobile-prices {
   display: flex;
-  flex-direction: column;
-  gap: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
@@ -1081,7 +1086,33 @@ cart-notification,
   padding: 20px 0;
 }
 
-/* ── Accessibility: respect reduced motion preference ── */
+/* ── Inline recommendations (rendered inside scrollable content on small screens) ── */
+.simple-cart-drawer__recommendations-inline {
+  display: none;
+}
+
+/* ── Small screen adjustments ── */
+@media (max-width: 375px) {
+  .simple-cart-drawer__recommendations-mobile {
+    display: none !important;
+  }
+
+  .simple-cart-drawer__recommendations-inline {
+    display: block;
+    padding: 16px 0;
+  }
+
+  .simple-cart-drawer__item {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .simple-cart-drawer__item-image {
+    width: 80px;
+    height: 80px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .simple-cart-drawer__dialog,
   .simple-cart-drawer__inner,

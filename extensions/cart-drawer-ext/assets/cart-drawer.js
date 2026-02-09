@@ -17,6 +17,7 @@
       this.recommendationsMobileList = this.querySelector('[data-recommendations-mobile-list]');
       this.recommendationsCache = null;
       this.recommendationsCacheKey = null;
+      this.recommendationsTitle = this.querySelector('.simple-cart-drawer__recommendations-mobile-title')?.textContent?.trim() || 'You may also like';
 
       // Customizable text strings (from Liquid settings via data attributes)
       this.texts = {
@@ -341,6 +342,7 @@
 
       // Load recommendations
       if (this.enableRecommendations) {
+        this.ensureInlineRecommendations();
         this.fetchRecommendations();
       }
     }
@@ -548,6 +550,10 @@
             <div class="simple-cart-drawer__items" data-cart-items></div>\
           ';
           itemsContainer = content.querySelector('.simple-cart-drawer__items');
+          if (this.enableRecommendations) {
+            this.ensureInlineRecommendations();
+            this.syncInlineRecommendations();
+          }
         }
 
         if (!footer && inner) {
@@ -800,6 +806,31 @@
 
     // -- Recommendations ("You may also like") --
 
+    ensureInlineRecommendations() {
+      const content = this.querySelector('[data-cart-content]');
+      if (!content || !this.enableRecommendations) return;
+
+      let inline = content.querySelector('[data-recommendations-inline]');
+      if (!inline) {
+        const mobileRec = this.querySelector('[data-recommendations-mobile]');
+        inline = document.createElement('div');
+        inline.className = 'simple-cart-drawer__recommendations-inline';
+        inline.setAttribute('data-recommendations-inline', '');
+        if (mobileRec) inline.style.cssText = mobileRec.style.cssText;
+        inline.innerHTML =
+          '<h3 class="simple-cart-drawer__recommendations-mobile-title">' + this.escapeHtml(this.recommendationsTitle) + '</h3>' +
+          '<div class="simple-cart-drawer__recommendations-mobile-slider" data-recommendations-inline-list></div>';
+        content.appendChild(inline);
+      }
+    }
+
+    syncInlineRecommendations() {
+      const inlineList = this.querySelector('[data-recommendations-inline-list]');
+      if (inlineList && this.recommendationsMobileList) {
+        inlineList.innerHTML = this.recommendationsMobileList.innerHTML;
+      }
+    }
+
     async fetchRecommendations() {
       const hasDesktopList = !!this.recommendationsList;
       const hasMobileList = !!this.recommendationsMobileList;
@@ -814,6 +845,7 @@
         if (cart.item_count === 0) {
           if (hasDesktopList) this.recommendationsList.innerHTML = '';
           if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+          this.syncInlineRecommendations();
           return;
         }
 
@@ -831,6 +863,8 @@
         const loaderHtml = '<div class="simple-cart-drawer__rec-loader"></div>';
         if (hasDesktopList) this.recommendationsList.innerHTML = loaderHtml;
         if (hasMobileList) this.recommendationsMobileList.innerHTML = loaderHtml;
+        const inlineList = this.querySelector('[data-recommendations-inline-list]');
+        if (inlineList) inlineList.innerHTML = loaderHtml;
 
         // Fetch recommendations for each cart product
         const fetchPromises = cart.items.map(item =>
@@ -865,6 +899,7 @@
         console.error('[Cart Drawer] Error fetching recommendations:', error);
         if (this.recommendationsList) this.recommendationsList.innerHTML = '';
         if (this.recommendationsMobileList) this.recommendationsMobileList.innerHTML = '';
+        this.syncInlineRecommendations();
       }
     }
 
@@ -877,6 +912,7 @@
       if (!products || products.length === 0) {
         if (hasDesktopList) this.recommendationsList.innerHTML = '';
         if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+        this.syncInlineRecommendations();
         return;
       }
 
@@ -888,6 +924,7 @@
       if (filtered.length === 0) {
         if (hasDesktopList) this.recommendationsList.innerHTML = '';
         if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+        this.syncInlineRecommendations();
         return;
       }
 
@@ -946,6 +983,8 @@
             </div>';
         }).join('');
       }
+
+      this.syncInlineRecommendations();
     }
 
     async addRecommendedToCart(variantId, buttonEl) {
