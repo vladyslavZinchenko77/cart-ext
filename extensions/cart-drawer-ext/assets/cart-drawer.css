@@ -1013,8 +1013,9 @@ cart-notification,
 
 .simple-cart-drawer__rec-card-mobile-prices {
   display: flex;
-  flex-direction: column;
-  gap: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
@@ -1082,6 +1083,45 @@ cart-notification,
 }
 
 /* ── Accessibility: respect reduced motion preference ── */
+@media (max-width: 375px) {
+  .simple-cart-drawer__inner {
+    overflow-y: auto;
+  }
+
+  .simple-cart-drawer__content {
+    flex: none;
+    overflow-y: visible;
+  }
+
+  .simple-cart-drawer__recommendations-mobile {
+    flex-shrink: unset;
+  }
+
+  .simple-cart-drawer__header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--cart-drawer-bg, #ffffff);
+  }
+
+  .simple-cart-drawer__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--cart-drawer-bg, #ffffff);
+  }
+
+  .simple-cart-drawer__item {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .simple-cart-drawer__item-image {
+    width: 80px;
+    height: 80px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .simple-cart-drawer__dialog,
   .simple-cart-drawer__inner,
