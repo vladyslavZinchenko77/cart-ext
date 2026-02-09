@@ -519,11 +519,13 @@
       const content = this.querySelector('[data-cart-content]');
       const inner = this.querySelector('.simple-cart-drawer__inner');
       const mobileRecommendations = this.querySelector('[data-recommendations-mobile]');
+      const desktopRecommendations = this.recommendationsPanel;
 
       if (cart.item_count === 0) {
         if (footer) footer.style.display = 'none';
         if (itemsContainer) itemsContainer.style.display = 'none';
         if (mobileRecommendations) mobileRecommendations.style.display = 'none';
+        if (desktopRecommendations) desktopRecommendations.style.display = 'none';
         if (content && !content.querySelector('.simple-cart-drawer__empty')) {
           content.innerHTML = '\
             <div class="simple-cart-drawer__empty">\
@@ -578,6 +580,7 @@
         if (footer) footer.style.display = '';
         if (itemsContainer) itemsContainer.style.display = '';
         if (mobileRecommendations) mobileRecommendations.style.display = '';
+        if (desktopRecommendations) desktopRecommendations.style.display = '';
       }
 
       // Update currency notice
