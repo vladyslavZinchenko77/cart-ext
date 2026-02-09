@@ -1086,33 +1086,20 @@ cart-notification,
   padding: 20px 0;
 }
 
-/* ── Accessibility: respect reduced motion preference ── */
+/* ── Inline recommendations (rendered inside scrollable content on small screens) ── */
+.simple-cart-drawer__recommendations-inline {
+  display: none;
+}
+
+/* ── Small screen adjustments ── */
 @media (max-width: 375px) {
-  .simple-cart-drawer__inner {
-    overflow-y: auto;
-  }
-
-  .simple-cart-drawer__content {
-    flex: none;
-    overflow-y: visible;
-  }
-
   .simple-cart-drawer__recommendations-mobile {
-    flex-shrink: unset;
+    display: none !important;
   }
 
-  .simple-cart-drawer__header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--cart-drawer-bg, #ffffff);
-  }
-
-  .simple-cart-drawer__footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    background: var(--cart-drawer-bg, #ffffff);
+  .simple-cart-drawer__recommendations-inline {
+    display: block;
+    padding: 16px 0;
   }
 
   .simple-cart-drawer__item {
