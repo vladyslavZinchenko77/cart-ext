@@ -31,7 +31,7 @@ cart-notification,
   right: 0;
   bottom: 0;
   width: 100%;
-  max-width: var(--cart-drawer-width, 420px);
+  max-width: none;
   height: 100vh;
   height: 100dvh;
   max-height: none;
@@ -724,6 +724,10 @@ cart-notification,
 }
 
 @media (min-width: 769px) {
+  .simple-cart-drawer__dialog {
+    max-width: var(--cart-drawer-width, 420px);
+  }
+
   .simple-cart-drawer__recommendations {
     display: flex;
   }
