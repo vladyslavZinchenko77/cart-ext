@@ -138,8 +138,8 @@ cart-notification,
 /* Free Shipping Progress Bar */
 .simple-cart-drawer__free-shipping {
   background-color: var(--shipping-bar-bg, #05aff2);
-  padding: 10px 16px 10px;
-  margin: 0 0 4px;
+  padding: 8px 16px;
+  margin: 0;
 }
 
 .simple-cart-drawer__free-shipping-track {
@@ -150,22 +150,22 @@ cart-notification,
 
 .simple-cart-drawer__free-shipping-segment {
   flex: 1;
-  height: 12px;
+  height: 8px;
   background-color: rgba(0, 0, 0, 0.15);
   overflow: visible;
   position: relative;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 4px 4px 0;
 }
 
 /* Первая секция - полностью скругленная с обеих сторон */
 .simple-cart-drawer__free-shipping-segment:first-child {
-  border-radius: 6px;
+  border-radius: 4px;
   overflow: hidden;
 }
 
 /* Вторая и третья секции - полумесяц слева, скругление справа */
 .simple-cart-drawer__free-shipping-segment:nth-child(n+2) {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 4px 4px 0;
   overflow: hidden;
 }
 
@@ -173,11 +173,11 @@ cart-notification,
 .simple-cart-drawer__free-shipping-segment:nth-child(n+2)::before {
   content: '';
   position: absolute;
-  left: -8px;
+  left: -6px;
   top: 50%;
   transform: translateY(-50%);
-  width: 14px;
-  height: 14px;
+  width: 10px;
+  height: 10px;
   background: var(--shipping-bar-bg, #05aff2);
   border-radius: 50%;
   z-index: 2;
@@ -194,7 +194,7 @@ cart-notification,
 .simple-cart-drawer__free-shipping-labels {
   display: flex;
   gap: 3px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .simple-cart-drawer__free-shipping-label {
@@ -215,7 +215,7 @@ cart-notification,
   color: var(--cart-drawer-text, #000);
   font-size: 13px;
   /* margin-top: 8px; */
-  padding: 4px 4px 0;
+  padding: 0 4px;
 }
 
 /* Content */
