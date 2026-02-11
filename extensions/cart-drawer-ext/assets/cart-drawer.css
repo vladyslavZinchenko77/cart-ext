@@ -212,9 +212,9 @@ cart-notification,
 
 .simple-cart-drawer__free-shipping-message {
   text-align: center;
-  color: var(--cart-drawer-text, #000);
+  color: #fff;
   font-size: 13px;
-  /* margin-top: 8px; */
+  margin-bottom: 4px;
   padding: 0 4px;
 }
 

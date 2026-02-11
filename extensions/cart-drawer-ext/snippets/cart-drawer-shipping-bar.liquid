@@ -32,6 +32,25 @@
   data-fill-color="{{ block.settings.shipping_bar_fill_color }}"
   style="--shipping-bar-bg: {{ block.settings.shipping_bar_color }}; --shipping-bar-fill: {{ block.settings.shipping_bar_fill_color }};"
 >
+  <div class="simple-cart-drawer__free-shipping-message" data-shipping-message-el>
+    {% assign next_found = false %}
+    {% for i in (1..fs_sections) %}
+      {% assign threshold_key = 'shipping_section_' | append: i | append: '_value' %}
+      {% assign label_key = 'shipping_section_' | append: i | append: '_label' %}
+      {% assign threshold_val = block.settings[threshold_key] | plus: 0 %}
+      {% assign label_val = block.settings[label_key] %}
+      {% if fs_total < threshold_val and next_found == false %}
+        {% assign remaining_cents = threshold_val | minus: fs_total %}
+        {% assign formatted_remaining = remaining_cents | money %}
+        {% assign msg = block.settings.shipping_message | replace: '##value##', formatted_remaining | replace: '##label##', label_val %}
+        {{ msg }}
+        {% assign next_found = true %}
+      {% endif %}
+    {% endfor %}
+    {% if next_found == false %}
+      <strong>{{ block.settings.shipping_success_message }}</strong>
+    {% endif %}
+  </div>
   <div class="simple-cart-drawer__free-shipping-track">
     {% assign prev_threshold = 0 %}
     {% for i in (1..fs_sections) %}
@@ -61,23 +80,4 @@
       <span class="simple-cart-drawer__free-shipping-label">{{ threshold_val | money }} - {{ label_val }}</span>
     {% endfor %}
   </div>
-</div>
-<div class="simple-cart-drawer__free-shipping-message" data-shipping-message-el>
-  {% assign next_found = false %}
-  {% for i in (1..fs_sections) %}
-    {% assign threshold_key = 'shipping_section_' | append: i | append: '_value' %}
-    {% assign label_key = 'shipping_section_' | append: i | append: '_label' %}
-    {% assign threshold_val = block.settings[threshold_key] | plus: 0 %}
-    {% assign label_val = block.settings[label_key] %}
-    {% if fs_total < threshold_val and next_found == false %}
-      {% assign remaining_cents = threshold_val | minus: fs_total %}
-      {% assign formatted_remaining = remaining_cents | money %}
-      {% assign msg = block.settings.shipping_message | replace: '##value##', formatted_remaining | replace: '##label##', label_val %}
-      {{ msg }}
-      {% assign next_found = true %}
-    {% endif %}
-  {% endfor %}
-  {% if next_found == false %}
-    <strong>{{ block.settings.shipping_success_message }}</strong>
-  {% endif %}
 </div>
