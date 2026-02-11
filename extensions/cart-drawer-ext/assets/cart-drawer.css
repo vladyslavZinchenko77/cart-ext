@@ -157,19 +157,19 @@ cart-notification,
   border-radius: 0 4px 4px 0;
 }
 
-/* Первая секция - полностью скругленная с обеих сторон */
+/* First segment - fully rounded */
 .simple-cart-drawer__free-shipping-segment:first-child {
   border-radius: 4px;
   overflow: hidden;
 }
 
-/* Вторая и третья секции - полумесяц слева, скругление справа */
+/* 2nd and 3rd segments - crescent left, rounded right */
 .simple-cart-drawer__free-shipping-segment:nth-child(n+2) {
   border-radius: 0 4px 4px 0;
   overflow: hidden;
 }
 
-/* Полумесяц слева для 2-й и 3-й секций */
+/* Left crescent for 2nd and 3rd segments */
 .simple-cart-drawer__free-shipping-segment:nth-child(n+2)::before {
   content: '';
   position: absolute;
@@ -185,7 +185,7 @@ cart-notification,
 
 .simple-cart-drawer__free-shipping-segment-fill {
   height: 100%;
-  /* Цвет устанавливается через inline style в Liquid */
+  /* Color is set via inline style in Liquid */
   transition: width 0.4s ease;
   position: relative;
   z-index: 2;
