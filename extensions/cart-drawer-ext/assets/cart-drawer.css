@@ -444,18 +444,18 @@ cart-notification,
 
 /* Footer */
 .simple-cart-drawer__footer {
-  padding: 12px 24px;
+  padding: 8px 24px;
   border-top: 1px solid var(--cart-drawer-border, #e5e5e5);
 }
 
 /* Discount Code Section */
 .simple-cart-drawer__discount-section {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .simple-cart-drawer__discount-label {
   display: block;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   margin-bottom: 4px;
   color: var(--cart-drawer-text, #333333);
@@ -468,7 +468,7 @@ cart-notification,
 
 .simple-cart-drawer__discount-input {
   flex: 1;
-  padding: 12px 14px;
+  padding: 8px 12px;
   font-size: 14px;
   border: 1px solid var(--cart-drawer-accent, #2196F3);
   border-radius: 0;
@@ -482,7 +482,7 @@ cart-notification,
 }
 
 .simple-cart-drawer__discount-btn {
-  padding: 12px 24px;
+  padding: 8px 20px;
   font-size: 14px;
   font-weight: 500;
   color: var(--cart-drawer-accent, #2196F3);
