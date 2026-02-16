@@ -501,7 +501,7 @@
       // Update subtotal
       const subtotalEl = this.querySelector('[data-cart-subtotal]');
       if (subtotalEl) {
-        subtotalEl.textContent = this.formatMoney(cart.total_price);
+        subtotalEl.innerHTML = this.formatMoney(cart.total_price);
       }
 
       // Update individual items
@@ -510,7 +510,7 @@
         if (itemEl) {
           const priceEl = itemEl.querySelector('.simple-cart-drawer__item-price');
           const qtyEl = itemEl.querySelector('[data-quantity-value]');
-          if (priceEl) priceEl.textContent = this.formatMoney(item.final_line_price);
+          if (priceEl) priceEl.innerHTML = this.formatMoney(item.final_line_price);
           if (qtyEl) qtyEl.textContent = item.quantity;
         }
       });
@@ -1173,7 +1173,7 @@
       if (totalSavings > 0) {
         const originalTotal = cart.original_total_price || (cart.total_price + totalSavings);
         const percent = originalTotal > 0 ? Math.round((totalSavings / originalTotal) * 100) : 0;
-        savingsEl.textContent = 'You saved ' + this.formatMoney(totalSavings) + ' (' + percent + '% OFF)';
+        savingsEl.innerHTML = 'You saved ' + this.formatMoney(totalSavings) + ' (' + percent + '% OFF)';
         savingsEl.style.display = '';
       } else {
         savingsEl.style.display = 'none';
