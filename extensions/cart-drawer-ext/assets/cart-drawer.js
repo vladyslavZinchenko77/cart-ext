@@ -409,11 +409,10 @@
         if (response.ok) {
           const cart = await response.json();
           this.updateCartUI(cart);
+          await this.renderCartItems(cart);
         }
       } catch (error) {
         console.error('Error updating quantity:', error);
-      } finally {
-        item?.classList.remove('is-loading');
       }
     }
 
@@ -769,6 +768,23 @@
         .map((item) => {
           const hasDiscount = item.original_line_price > item.final_line_price;
           const isLimit = this.limitItems.get(item.key) || false;
+
+          // Build discount badges HTML (AJAX API uses line_level_discount_allocations with full discount_application object)
+          var discountBadgesHtml = '';
+          var allocations = item.line_level_discount_allocations || [];
+          if (allocations.length > 0) {
+            discountBadgesHtml = '<div class="simple-cart-drawer__item-discounts">' +
+              allocations.map(function(da) {
+                var title = (da.discount_application && da.discount_application.title) || '';
+                if (!title) return '';
+                return '<span class="simple-cart-drawer__item-discount-badge">' +
+                  '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="#fff"/></svg>' +
+                  this.escapeHtml(title) +
+                '</span>';
+              }.bind(this)).join('') +
+            '</div>';
+          }
+
           return '\
           <div class="simple-cart-drawer__item" data-line-item data-line-key="' + item.key + '" data-is-limit="' + isLimit + '">\
             <div class="simple-cart-drawer__item-image">' +
@@ -788,8 +804,9 @@
                   '<div class="simple-cart-drawer__item-prices">' +
                     (hasDiscount ? '<span class="simple-cart-drawer__item-price-compare">' + this.formatMoney(item.original_line_price) + '</span>' : '') +
                     '<span class="simple-cart-drawer__item-price ' + (hasDiscount ? 'simple-cart-drawer__item-price--sale' : '') + '">' + this.formatMoney(item.final_line_price) + '</span>\
-                  </div>\
-                </div>\
+                  </div>' +
+                  discountBadgesHtml +
+                '</div>\
                 <button type="button" class="simple-cart-drawer__remove" data-remove-item data-line-key="' + item.key + '" aria-label="Remove item">' +
                   this.icons.trash +
                 '</button>\
@@ -1142,6 +1159,7 @@
       try {
         const result = await this.applyDiscountCode(code);
         this.updateCartUI(result.cart);
+        await this.renderCartItems(result.cart);
         this.renderAppliedDiscounts(result.cart);
 
         if (result.status === 'applied') {
