@@ -15,6 +15,7 @@
   class="simple-cart-drawer__item"
   data-line-item
   data-line-key="{{ item.key }}"
+  data-product-id="{{ item.product_id }}"
   data-is-limit="{{ is_limit }}"
 >
   <div class="simple-cart-drawer__item-image">
@@ -50,6 +51,16 @@
             {{ item.final_line_price | money }}
           </span>
         </div>
+        {% if item.discount_allocations.size > 0 %}
+          <div class="simple-cart-drawer__item-discounts">
+            {% for da in item.discount_allocations %}
+              <span class="simple-cart-drawer__item-discount-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="#fff"/></svg>
+                {{ da.discount_application.title }}
+              </span>
+            {% endfor %}
+          </div>
+        {% endif %}
       </div>
       <button
         type="button"
