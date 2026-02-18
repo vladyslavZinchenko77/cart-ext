@@ -528,8 +528,12 @@
         const cart = await response.json();
         this.updateCartUI(cart);
         await this.renderCartItems(cart);
-        // Invalidate recommendations cache so they refresh
-        this.recommendationsCacheKey = null;
+        // Re-fetch recommendations (ensures inline recs are populated on small screens after empty→non-empty transition)
+        if (this.enableRecommendations) {
+          this.recommendationsCacheKey = null;
+          this.ensureInlineRecommendations();
+          this.fetchRecommendations();
+        }
       } catch (error) {
         console.error('Error refreshing cart:', error);
       }
