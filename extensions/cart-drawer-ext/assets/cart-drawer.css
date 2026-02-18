@@ -852,7 +852,7 @@ cart-notification,
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 2px;
 }
 
 .simple-cart-drawer__rec-price-compare {
@@ -890,7 +890,7 @@ cart-notification,
 
 /* Recommendation savings message */
 .simple-cart-drawer__rec-savings {
-  margin-top: 4px;
+  margin-bottom: 6px;
 }
 
 .simple-cart-drawer__rec-save-message {
