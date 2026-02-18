@@ -10,8 +10,14 @@
 
       // Recommendations settings
       this.enableRecommendations = this.dataset.enableRecommendations === 'true';
+      this.recommendationsScrollableMobile = this.dataset.recommendationsScrollableMobile === 'true';
       this.recommendationsLimit = parseInt(this.dataset.recommendationsLimit || '6', 10);
       this.recommendationsAddText = this.dataset.recommendationsAddText || '+ Add';
+
+      // Apply scrollable recommendations class for CSS
+      if (this.recommendationsScrollableMobile) {
+        this.classList.add('simple-cart-drawer--scrollable-recs');
+      }
       this.recommendationsPanel = this.querySelector('[data-recommendations-panel]');
       this.recommendationsList = this.querySelector('[data-recommendations-list]');
       this.recommendationsMobileList = this.querySelector('[data-recommendations-mobile-list]');
