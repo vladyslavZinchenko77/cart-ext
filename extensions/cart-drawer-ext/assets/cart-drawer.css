@@ -1091,6 +1091,18 @@ cart-notification,
   display: none;
 }
 
+/* ── Scrollable recommendations on mobile (setting-driven) ── */
+@media (max-width: 768px) {
+  .simple-cart-drawer--scrollable-recs .simple-cart-drawer__recommendations-mobile {
+    display: none !important;
+  }
+
+  .simple-cart-drawer--scrollable-recs .simple-cart-drawer__recommendations-inline {
+    display: block;
+    padding: 16px 0;
+  }
+}
+
 /* ── Small screen adjustments ── */
 @media (max-width: 375px) {
   .simple-cart-drawer__recommendations-mobile {

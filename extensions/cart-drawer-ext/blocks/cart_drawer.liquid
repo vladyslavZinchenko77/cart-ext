@@ -13,6 +13,7 @@
   data-enable-recommendations="{{ block.settings.enable_recommendations }}"
   data-recommendations-limit="{{ block.settings.recommendations_limit | default: 6 }}"
   data-recommendations-add-text="{{ block.settings.recommendations_add_text | default: '+ Add' | escape }}"
+  data-recommendations-scrollable-mobile="{{ block.settings.recommendations_scrollable_mobile }}"
   data-empty-text="{{ block.settings.empty_text | default: 'Your cart is currently empty.' | escape }}"
   data-continue-text="{{ block.settings.continue_text | default: 'Continue shopping' | escape }}"
   data-continue-url="{{ routes.all_products_collection_url }}"
@@ -418,6 +419,13 @@
       "max": 10,
       "step": 1,
       "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "recommendations_scrollable_mobile",
+      "label": "Scrollable recommendations on mobile",
+      "info": "When enabled, recommendations scroll with cart items instead of being sticky at the bottom on all mobile screens",
+      "default": true
     },
     {
       "type": "text",
