@@ -204,34 +204,42 @@
     initLimitItems() {
       // Collect limit info from initial render (data-is-limit attributes)
       this.querySelectorAll('[data-line-item]').forEach(item => {
-        const lineKey = item.dataset.lineKey;
+        const productId = item.dataset.productId;
         const isLimit = item.dataset.isLimit === 'true';
-        if (lineKey) {
-          this.limitItems.set(lineKey, isLimit);
+        if (productId) {
+          this.limitItems.set(Number(productId), isLimit);
         }
       });
     }
 
     async fetchLimitInfoForNewItems(items) {
-      // Find items that are not in limitItems map
-      const newItems = items.filter(item => !this.limitItems.has(item.key));
+      // Find items whose product_id is not yet cached
+      const newItems = items.filter(item => !this.limitItems.has(item.product_id));
 
       if (newItems.length === 0) return;
 
+      // Deduplicate by product_id
+      const seen = new Set();
+      const unique = newItems.filter(item => {
+        if (seen.has(item.product_id)) return false;
+        seen.add(item.product_id);
+        return true;
+      });
+
       // Fetch product info for new items to check for limit tag
-      const fetchPromises = newItems.map(async (item) => {
+      const fetchPromises = unique.map(async (item) => {
         try {
           const response = await fetch('/products/' + item.handle + '.js');
           if (response.ok) {
             const product = await response.json();
             const isLimit = product.tags && product.tags.includes('limit');
-            this.limitItems.set(item.key, isLimit);
+            this.limitItems.set(item.product_id, isLimit);
           } else {
-            this.limitItems.set(item.key, false);
+            this.limitItems.set(item.product_id, false);
           }
         } catch (error) {
           console.error('Error fetching product info:', error);
-          this.limitItems.set(item.key, false);
+          this.limitItems.set(item.product_id, false);
         }
       });
 
@@ -387,7 +395,7 @@
       return formatted;
     }
 
-    async updateQuantity(lineKey, change) {
+    updateQuantity(lineKey, change) {
       const item = this.querySelector('[data-line-key="' + lineKey + '"]');
       const quantityEl = item?.querySelector('[data-quantity-value]');
       const currentQty = parseInt(quantityEl?.textContent || '1', 10);
@@ -397,13 +405,38 @@
         return this.removeItem(lineKey);
       }
 
+      // Optimistic UI: update quantity immediately
+      if (quantityEl) quantityEl.textContent = newQty;
+
+      // Debounce: wait for user to finish clicking, then send one API call
+      if (!this._qtyPending) this._qtyPending = {};
+      this._qtyPending[lineKey] = newQty;
+
+      clearTimeout(this._qtyDebounceTimer);
+      this._qtyDebounceTimer = setTimeout(() => {
+        this._flushQuantityUpdates();
+      }, 400);
+    }
+
+    async _flushQuantityUpdates() {
+      const pending = this._qtyPending;
+      this._qtyPending = {};
+
+      // Get the last pending update (typically one item at a time)
+      const entries = Object.entries(pending);
+      if (entries.length === 0) return;
+
+      var lastLineKey = entries[entries.length - 1][0];
+      var lastQty = entries[entries.length - 1][1];
+
+      var item = this.querySelector('[data-line-key="' + lastLineKey + '"]');
       item?.classList.add('is-loading');
 
       try {
         const response = await fetch('/cart/change.js', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: lineKey, quantity: newQty }),
+          body: JSON.stringify({ id: lastLineKey, quantity: lastQty }),
         });
 
         if (response.ok) {
@@ -413,6 +446,8 @@
         }
       } catch (error) {
         console.error('Error updating quantity:', error);
+        // Revert on error: re-fetch cart
+        this.refreshCart();
       }
     }
 
@@ -767,7 +802,7 @@
       itemsContainer.innerHTML = cart.items
         .map((item) => {
           const hasDiscount = item.original_line_price > item.final_line_price;
-          const isLimit = this.limitItems.get(item.key) || false;
+          const isLimit = this.limitItems.get(item.product_id) || false;
 
           // Build discount badges HTML (AJAX API uses line_level_discount_allocations with full discount_application object)
           var discountBadgesHtml = '';
