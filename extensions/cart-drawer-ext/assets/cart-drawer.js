@@ -453,7 +453,9 @@
 
     async removeItem(lineKey) {
       const item = this.querySelector('[data-line-key="' + lineKey + '"]');
-      item?.classList.add('is-loading');
+
+      // Optimistic: remove from DOM immediately
+      if (item) item.remove();
 
       try {
         const response = await fetch('/cart/change.js', {
@@ -464,11 +466,13 @@
 
         if (response.ok) {
           const cart = await response.json();
-          item?.remove();
           this.updateCartUI(cart);
+          await this.renderCartItems(cart);
         }
       } catch (error) {
         console.error('Error removing item:', error);
+        // Revert on error: re-fetch cart
+        this.refreshCart();
       }
     }
 
