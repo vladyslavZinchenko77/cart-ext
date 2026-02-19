@@ -969,41 +969,6 @@
       }
     }
 
-    parseCouponTag(tags) {
-      if (!tags) return null;
-      var tagList = Array.isArray(tags) ? tags : (typeof tags === 'string' ? tags.split(', ') : []);
-      for (var i = 0; i < tagList.length; i++) {
-        var tag = tagList[i];
-        if (tag.indexOf('coupon_code:') === 0) {
-          var parts = tag.replace('coupon_code:', '').split('#');
-          var code = parts[0] || '';
-          var percent = parseFloat(parts[1]) || 0;
-          if (code && percent > 0) {
-            return { code: code, percent: percent, multiplier: (100 - percent) * 0.01 };
-          }
-        }
-      }
-      return null;
-    }
-
-    buildSavingsHtml(product, prefix) {
-      var coupon = this.parseCouponTag(product.tags);
-      if (!coupon) return '';
-
-      var hasComparePrice = product.compare_at_price && product.compare_at_price > product.price;
-      var basePrice = hasComparePrice ? product.compare_at_price : product.price;
-      var afterPrice = Math.round(product.price * coupon.multiplier);
-      var savings = basePrice - afterPrice;
-      var savePercent = basePrice > 0 ? Math.round((savings / basePrice) * 100) : 0;
-
-      if (savings <= 0) return '';
-
-      return '<div class="' + prefix + '__rec-savings">' +
-        '<p class="' + prefix + '__rec-save-message">You Save ' + this.formatMoney(savings) + ' (' + savePercent + '% OFF)</p>' +
-        '<p class="' + prefix + '__rec-after-code">After Code: ' + this.escapeHtml(coupon.code) + '</p>' +
-      '</div>';
-    }
-
     renderRecommendations(products, cartProductIds) {
       const hasDesktopList = !!this.recommendationsList;
       const hasMobileList = !!this.recommendationsMobileList;
@@ -1037,7 +1002,6 @@
 
           const hasComparePrice = product.compare_at_price && product.compare_at_price > product.price;
           const image = product.featured_image || product.images?.[0];
-          const savingsHtml = this.buildSavingsHtml(product, 'simple-cart-drawer');
 
           return '\
             <div class="simple-cart-drawer__rec-card" data-rec-product-id="' + product.id + '">\
@@ -1051,9 +1015,8 @@
                 <div class="simple-cart-drawer__rec-prices">' +
                   (hasComparePrice ? '<span class="simple-cart-drawer__rec-price-compare">' + this.formatMoney(product.compare_at_price) + '</span>' : '') +
                   '<span class="simple-cart-drawer__rec-price ' + (hasComparePrice ? 'simple-cart-drawer__rec-price--sale' : '') + '">' + this.formatMoney(product.price) + '</span>\
-                </div>' +
-                savingsHtml +
-                '<button type="button" class="simple-cart-drawer__rec-add-btn" data-add-recommended data-variant-id="' + variant.id + '">' + this.recommendationsAddText + '</button>\
+                </div>\
+                <button type="button" class="simple-cart-drawer__rec-add-btn" data-add-recommended data-variant-id="' + variant.id + '">' + this.recommendationsAddText + '</button>\
               </div>\
             </div>';
         }).join('');
@@ -1067,7 +1030,6 @@
 
           const hasComparePrice = product.compare_at_price && product.compare_at_price > product.price;
           const image = product.featured_image || product.images?.[0];
-          const savingsHtml = this.buildSavingsHtml(product, 'simple-cart-drawer');
 
           return '\
             <div class="simple-cart-drawer__rec-card-mobile" data-rec-product-id="' + product.id + '">\
@@ -1081,9 +1043,8 @@
                 <div class="simple-cart-drawer__rec-card-mobile-prices">' +
                   (hasComparePrice ? '<span class="simple-cart-drawer__rec-card-mobile-price-compare">' + this.formatMoney(product.compare_at_price) + '</span>' : '') +
                   '<span class="simple-cart-drawer__rec-card-mobile-price ' + (hasComparePrice ? 'simple-cart-drawer__rec-card-mobile-price--sale' : '') + '">' + this.formatMoney(product.price) + '</span>\
-                </div>' +
-                savingsHtml +
-                '<button type="button" class="simple-cart-drawer__rec-card-mobile-add-btn" data-add-recommended data-variant-id="' + variant.id + '">' + this.recommendationsAddText + '</button>\
+                </div>\
+                <button type="button" class="simple-cart-drawer__rec-card-mobile-add-btn" data-add-recommended data-variant-id="' + variant.id + '">' + this.recommendationsAddText + '</button>\
               </div>\
             </div>';
         }).join('');
