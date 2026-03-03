@@ -30,7 +30,7 @@
   data-shipping-message="{{ block.settings.shipping_message | escape }}"
   data-shipping-success="{{ block.settings.shipping_success_message | escape }}"
   data-fill-color="{{ block.settings.shipping_bar_fill_color }}"
-  style="--shipping-bar-bg: {{ block.settings.shipping_bar_color }}; --shipping-bar-fill: {{ block.settings.shipping_bar_fill_color }};"
+  style="display:none; --shipping-bar-bg: {{ block.settings.shipping_bar_color }}; --shipping-bar-fill: {{ block.settings.shipping_bar_fill_color }};"
 >
   <div class="simple-cart-drawer__free-shipping-message" data-shipping-message-el>
     {% assign next_found = false %}
