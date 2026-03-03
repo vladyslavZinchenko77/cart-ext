@@ -657,6 +657,25 @@
       const container = this.querySelector('[data-free-shipping]');
       if (!container) return;
 
+      // Only show free shipping bar for USD customers
+      var activeCurrency = 'USD';
+      if (window.EXCHANGE && window.EXCHANGE.current_currency) {
+        activeCurrency = window.EXCHANGE.current_currency;
+      } else if (document.documentElement.dataset.currency) {
+        activeCurrency = document.documentElement.dataset.currency;
+      } else if (window.Shopify?.currency?.active) {
+        activeCurrency = window.Shopify.currency.active;
+      } else if (cart.currency) {
+        activeCurrency = cart.currency;
+      }
+
+      if (activeCurrency !== 'USD') {
+        container.style.display = 'none';
+        return;
+      }
+
+      container.style.display = '';
+
       const thresholds = container.dataset.shippingThresholds.split(',').map(Number);
       const labels = container.dataset.shippingLabels.split('|||');
       const messageTemplate = container.dataset.shippingMessage;
