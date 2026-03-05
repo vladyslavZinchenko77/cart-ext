@@ -63,9 +63,14 @@
         </button>
       </div>
 
-      <!-- Free Shipping Progress Bar -->
+      <!-- Tiered Progress Bar (US) -->
       {% if block.settings.enable_free_shipping %}
         {% render 'cart-drawer-shipping-bar', block: block, cart: cart %}
+      {% endif %}
+
+      <!-- Tiered Progress Bar (International) -->
+      {% if block.settings.intl_enable_free_shipping %}
+        {% render 'cart-drawer-shipping-bar-intl', block: block, cart: cart %}
       {% endif %}
 
       <!-- Content -->
@@ -213,10 +218,6 @@
       "default": true
     },
     {
-      "type": "header",
-      "content": "Styling"
-    },
-    {
       "type": "color",
       "id": "background_color",
       "label": "Background color",
@@ -312,7 +313,7 @@
     },
     {
       "type": "header",
-      "content": "Free Shipping Progress Bar"
+      "content": "Tiered Progress Bar (US)"
     },
     {
       "type": "checkbox",
@@ -392,6 +393,91 @@
     {
       "type": "color",
       "id": "shipping_bar_fill_color",
+      "label": "Progress bar fill color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Tiered Progress Bar (International)"
+    },
+    {
+      "type": "checkbox",
+      "id": "intl_enable_free_shipping",
+      "label": "Enable free shipping progress bar",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "intl_shipping_sections_count",
+      "label": "Number of sections",
+      "options": [
+        { "value": "1", "label": "1 section" },
+        { "value": "2", "label": "2 sections" },
+        { "value": "3", "label": "3 sections" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "number",
+      "id": "intl_shipping_section_1_value",
+      "label": "Section 1 threshold (in cents)",
+      "info": "e.g. 5900 = $59.00",
+      "default": 5900
+    },
+    {
+      "type": "text",
+      "id": "intl_shipping_section_1_label",
+      "label": "Section 1 label",
+      "default": "FREE GIFT"
+    },
+    {
+      "type": "number",
+      "id": "intl_shipping_section_2_value",
+      "label": "Section 2 threshold (in cents)",
+      "info": "e.g. 7800 = $78.00. Used when sections >= 2",
+      "default": 7800
+    },
+    {
+      "type": "text",
+      "id": "intl_shipping_section_2_label",
+      "label": "Section 2 label",
+      "default": "FREE SHIPPING"
+    },
+    {
+      "type": "number",
+      "id": "intl_shipping_section_3_value",
+      "label": "Section 3 threshold (in cents)",
+      "info": "e.g. 11900 = $119.00. Used when sections = 3",
+      "default": 11900
+    },
+    {
+      "type": "text",
+      "id": "intl_shipping_section_3_label",
+      "label": "Section 3 label",
+      "default": "$15 DISCOUNT"
+    },
+    {
+      "type": "textarea",
+      "id": "intl_shipping_message",
+      "label": "Progress message",
+      "info": "Use ##value## for remaining amount, ##label## for next milestone name",
+      "default": "Spend another ##value## to get ##label##!"
+    },
+    {
+      "type": "text",
+      "id": "intl_shipping_success_message",
+      "label": "Success message (all milestones reached)",
+      "default": "You've unlocked all rewards!"
+    },
+    {
+      "type": "color",
+      "id": "intl_shipping_bar_color",
+      "label": "Progress bar background",
+      "default": "#05aff2"
+    },
+    {
+      "type": "color",
+      "id": "intl_shipping_bar_fill_color",
       "label": "Progress bar fill color",
       "default": "#ffffff"
     },
