@@ -654,10 +654,10 @@
     }
 
     updateFreeShipping(cart) {
-      const container = this.querySelector('[data-free-shipping]');
-      if (!container) return;
+      const usContainer = this.querySelector('[data-free-shipping]');
+      const intlContainer = this.querySelector('[data-free-shipping-intl]');
 
-      // Only show free shipping bar for USD customers
+      // Determine active currency
       var activeCurrency = 'USD';
       if (window.EXCHANGE && window.EXCHANGE.current_currency) {
         activeCurrency = window.EXCHANGE.current_currency;
@@ -669,13 +669,20 @@
         activeCurrency = cart.currency;
       }
 
-      if (activeCurrency !== 'USD') {
-        container.style.display = 'none';
-        return;
-      }
+      var isUS = activeCurrency === 'USD';
 
-      container.style.display = '';
+      // Toggle visibility: show US bar for USD, International bar for everything else
+      if (usContainer) usContainer.style.display = isUS ? '' : 'none';
+      if (intlContainer) intlContainer.style.display = isUS ? 'none' : '';
 
+      // Update the active container
+      var container = isUS ? usContainer : intlContainer;
+      if (!container) return;
+
+      this._updateShippingBar(container, cart);
+    }
+
+    _updateShippingBar(container, cart) {
       const thresholds = container.dataset.shippingThresholds.split(',').map(Number);
       const labels = container.dataset.shippingLabels.split('|||');
       const messageTemplate = container.dataset.shippingMessage;
@@ -707,7 +714,7 @@
       });
 
       // Update message
-      const messageEl = this.querySelector('[data-shipping-message-el]');
+      const messageEl = container.querySelector('[data-shipping-message-el]');
       if (!messageEl) return;
 
       var nextThresholdIndex = -1;

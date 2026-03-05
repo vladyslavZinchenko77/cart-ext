@@ -63,9 +63,14 @@
         </button>
       </div>
 
-      <!-- Free Shipping Progress Bar -->
+      <!-- Free Shipping Progress Bar (US) -->
       {% if block.settings.enable_free_shipping %}
         {% render 'cart-drawer-shipping-bar', block: block, cart: cart %}
+      {% endif %}
+
+      <!-- Free Shipping Progress Bar (International) -->
+      {% if block.settings.intl_enable_free_shipping %}
+        {% render 'cart-drawer-shipping-bar-intl', block: block, cart: cart %}
       {% endif %}
 
       <!-- Content -->
