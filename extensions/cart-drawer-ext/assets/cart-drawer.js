@@ -657,19 +657,27 @@
       const usContainer = this.querySelector('[data-free-shipping]');
       const intlContainer = this.querySelector('[data-free-shipping-intl]');
 
-      // Determine active currency
-      var activeCurrency = 'USD';
-      if (window.EXCHANGE && window.EXCHANGE.current_currency) {
-        activeCurrency = window.EXCHANGE.current_currency;
-      } else if (document.documentElement.dataset.currency) {
-        activeCurrency = document.documentElement.dataset.currency;
-      } else if (window.Shopify?.currency?.active) {
-        activeCurrency = window.Shopify.currency.active;
-      } else if (cart.currency) {
-        activeCurrency = cart.currency;
-      }
+      // Determine if customer is US-based (geolocation first, then currency fallback)
+      var geo = localStorage.getItem('geo');
+      var isUS;
 
-      var isUS = activeCurrency === 'USD';
+      if (geo) {
+        // GeoIP2 country is available — use geolocation as primary source
+        isUS = geo === 'US';
+      } else {
+        // Fallback to currency detection
+        var activeCurrency = 'USD';
+        if (window.EXCHANGE && window.EXCHANGE.current_currency) {
+          activeCurrency = window.EXCHANGE.current_currency;
+        } else if (document.documentElement.dataset.currency) {
+          activeCurrency = document.documentElement.dataset.currency;
+        } else if (window.Shopify?.currency?.active) {
+          activeCurrency = window.Shopify.currency.active;
+        } else if (cart.currency) {
+          activeCurrency = cart.currency;
+        }
+        isUS = activeCurrency === 'USD';
+      }
 
       // Toggle visibility: show US bar for USD, International bar for everything else
       if (usContainer) usContainer.style.display = isUS ? '' : 'none';
@@ -1277,19 +1285,27 @@
       const noticeEl = this.querySelector('[data-currency-notice]');
       if (!noticeEl) return;
 
-      // Determine customer's active currency
+      // Determine if customer is US-based (geolocation first, then currency fallback)
+      var geo = localStorage.getItem('geo');
       var activeCurrency = 'USD';
-      if (window.EXCHANGE && window.EXCHANGE.current_currency) {
-        activeCurrency = window.EXCHANGE.current_currency;
-      } else if (document.documentElement.dataset.currency) {
-        activeCurrency = document.documentElement.dataset.currency;
-      } else if (window.Shopify?.currency?.active) {
-        activeCurrency = window.Shopify.currency.active;
-      } else if (cart.currency) {
-        activeCurrency = cart.currency;
+      var isUS;
+
+      if (geo) {
+        isUS = geo === 'US';
+      } else {
+        if (window.EXCHANGE && window.EXCHANGE.current_currency) {
+          activeCurrency = window.EXCHANGE.current_currency;
+        } else if (document.documentElement.dataset.currency) {
+          activeCurrency = document.documentElement.dataset.currency;
+        } else if (window.Shopify?.currency?.active) {
+          activeCurrency = window.Shopify.currency.active;
+        } else if (cart.currency) {
+          activeCurrency = cart.currency;
+        }
+        isUS = activeCurrency === 'USD';
       }
 
-      if (activeCurrency === 'USD') {
+      if (isUS) {
         noticeEl.style.display = 'none';
         return;
       }
