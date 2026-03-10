@@ -657,29 +657,19 @@
       const usContainer = this.querySelector('[data-free-shipping]');
       const intlContainer = this.querySelector('[data-free-shipping-intl]');
 
-      // Determine if customer is US-based (geolocation first, then currency fallback)
+      // Determine if customer is US-based (geolocation only)
       var geo = localStorage.getItem('geo');
-      var isUS;
 
-      if (geo) {
-        // GeoIP2 country is available — use geolocation as primary source
-        isUS = geo === 'US';
-      } else {
-        // Fallback to currency detection
-        var activeCurrency = 'USD';
-        if (window.EXCHANGE && window.EXCHANGE.current_currency) {
-          activeCurrency = window.EXCHANGE.current_currency;
-        } else if (document.documentElement.dataset.currency) {
-          activeCurrency = document.documentElement.dataset.currency;
-        } else if (window.Shopify?.currency?.active) {
-          activeCurrency = window.Shopify.currency.active;
-        } else if (cart.currency) {
-          activeCurrency = cart.currency;
-        }
-        isUS = activeCurrency === 'USD';
+      if (!geo) {
+        // Geolocation not available yet — hide both bars
+        if (usContainer) usContainer.style.display = 'none';
+        if (intlContainer) intlContainer.style.display = 'none';
+        return;
       }
 
-      // Toggle visibility: show US bar for USD, International bar for everything else
+      var isUS = geo === 'US';
+
+      // Toggle visibility based on geolocation
       if (usContainer) usContainer.style.display = isUS ? '' : 'none';
       if (intlContainer) intlContainer.style.display = isUS ? 'none' : '';
 
@@ -1285,27 +1275,10 @@
       const noticeEl = this.querySelector('[data-currency-notice]');
       if (!noticeEl) return;
 
-      // Determine if customer is US-based (geolocation first, then currency fallback)
+      // Determine if customer is US-based (geolocation only)
       var geo = localStorage.getItem('geo');
-      var activeCurrency = 'USD';
-      var isUS;
 
-      if (geo) {
-        isUS = geo === 'US';
-      } else {
-        if (window.EXCHANGE && window.EXCHANGE.current_currency) {
-          activeCurrency = window.EXCHANGE.current_currency;
-        } else if (document.documentElement.dataset.currency) {
-          activeCurrency = document.documentElement.dataset.currency;
-        } else if (window.Shopify?.currency?.active) {
-          activeCurrency = window.Shopify.currency.active;
-        } else if (cart.currency) {
-          activeCurrency = cart.currency;
-        }
-        isUS = activeCurrency === 'USD';
-      }
-
-      if (isUS) {
+      if (!geo || geo === 'US') {
         noticeEl.style.display = 'none';
         return;
       }
