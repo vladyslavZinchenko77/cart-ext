@@ -926,10 +926,11 @@
         inline.className = 'simple-cart-drawer__recommendations-inline';
         inline.setAttribute('data-recommendations-inline', '');
         if (mobileRec) {
-          // Copy CSS custom properties but not display:none which would override CSS media queries
+          // Copy CSS custom properties but not display which would override CSS media queries
           inline.style.cssText = mobileRec.style.cssText;
-          inline.style.removeProperty('display');
         }
+        // Start hidden — renderRecommendations() will show when there are results
+        inline.style.display = 'none';
         inline.innerHTML =
           '<h3 class="simple-cart-drawer__recommendations-mobile-title">' + this.escapeHtml(this.recommendationsTitle) + '</h3>' +
           '<div class="simple-cart-drawer__recommendations-mobile-slider" data-recommendations-inline-list></div>';
@@ -958,6 +959,8 @@
         if (cart.item_count === 0) {
           if (hasDesktopList) this.recommendationsList.innerHTML = '';
           if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+          var inlineRec = this.querySelector('[data-recommendations-inline]');
+          if (inlineRec) inlineRec.style.display = 'none';
           this.syncInlineRecommendations();
           return;
         }
@@ -1019,12 +1022,14 @@
     renderRecommendations(products, cartProductIds) {
       const hasDesktopList = !!this.recommendationsList;
       const hasMobileList = !!this.recommendationsMobileList;
+      var inlineRec = this.querySelector('[data-recommendations-inline]');
 
       if (!hasDesktopList && !hasMobileList) return;
 
       if (!products || products.length === 0) {
         if (hasDesktopList) this.recommendationsList.innerHTML = '';
         if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+        if (inlineRec) inlineRec.style.display = 'none';
         this.syncInlineRecommendations();
         return;
       }
@@ -1037,9 +1042,13 @@
       if (filtered.length === 0) {
         if (hasDesktopList) this.recommendationsList.innerHTML = '';
         if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+        if (inlineRec) inlineRec.style.display = 'none';
         this.syncInlineRecommendations();
         return;
       }
+
+      // Show inline recs container when we have results
+      if (inlineRec) inlineRec.style.removeProperty('display');
 
       // Desktop version (vertical list with horizontal card layout)
       if (hasDesktopList) {
