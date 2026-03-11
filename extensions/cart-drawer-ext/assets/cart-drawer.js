@@ -140,10 +140,11 @@
 
       // Intercept AJAX add to cart (for themes using JS)
       const originalFetch = window.fetch;
+      self._ownFetch = false;
       window.fetch = function(url, options) {
         const result = originalFetch.apply(this, arguments);
 
-        if (url && url.toString().includes('/cart/add')) {
+        if (url && url.toString().includes('/cart/add') && !self._ownFetch) {
           result.then(() => {
             // Open drawer immediately, refresh data in background
             self.open();
@@ -333,7 +334,9 @@
     async open() {
       if (!this.dialog) return;
 
-      this.dialog.showModal();
+      if (!this.dialog.open) {
+        this.dialog.showModal();
+      }
       document.body.style.overflow = 'hidden';
 
       // Load dynamic checkout buttons
@@ -443,6 +446,11 @@
           const cart = await response.json();
           this.updateCartUI(cart);
           await this.renderCartItems(cart);
+          if (this.enableRecommendations) {
+            this.recommendationsCacheKey = null;
+            this.ensureInlineRecommendations();
+            this.fetchRecommendations();
+          }
         }
       } catch (error) {
         console.error('Error updating quantity:', error);
@@ -468,6 +476,11 @@
           const cart = await response.json();
           this.updateCartUI(cart);
           await this.renderCartItems(cart);
+          if (this.enableRecommendations) {
+            this.recommendationsCacheKey = null;
+            this.ensureInlineRecommendations();
+            this.fetchRecommendations();
+          }
         }
       } catch (error) {
         console.error('Error removing item:', error);
@@ -495,22 +508,28 @@
           data.quantity = 1;
         }
 
-        const response = await fetch('/cart/add.js', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(data)
-        });
+        this._ownFetch = true;
+        var addResponse;
+        try {
+          addResponse = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+        } finally {
+          this._ownFetch = false;
+        }
 
-        if (!response.ok) {
-          const errorData = await response.json();
+        if (!addResponse.ok) {
+          const errorData = await addResponse.json();
           this.showNotification(errorData.description || 'Could not add to cart', 'error');
           return;
         }
 
-        await response.json();
+        await addResponse.json();
 
         // Open drawer immediately for instant feedback
         this.open();
@@ -906,7 +925,12 @@
         inline = document.createElement('div');
         inline.className = 'simple-cart-drawer__recommendations-inline';
         inline.setAttribute('data-recommendations-inline', '');
-        if (mobileRec) inline.style.cssText = mobileRec.style.cssText;
+        if (mobileRec) {
+          // Copy CSS custom properties but not display which would override CSS media queries
+          inline.style.cssText = mobileRec.style.cssText;
+        }
+        // Start hidden — renderRecommendations() will show when there are results
+        inline.style.display = 'none';
         inline.innerHTML =
           '<h3 class="simple-cart-drawer__recommendations-mobile-title">' + this.escapeHtml(this.recommendationsTitle) + '</h3>' +
           '<div class="simple-cart-drawer__recommendations-mobile-slider" data-recommendations-inline-list></div>';
@@ -935,6 +959,8 @@
         if (cart.item_count === 0) {
           if (hasDesktopList) this.recommendationsList.innerHTML = '';
           if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+          var inlineRec = this.querySelector('[data-recommendations-inline]');
+          if (inlineRec) inlineRec.style.display = 'none';
           this.syncInlineRecommendations();
           return;
         }
@@ -996,12 +1022,14 @@
     renderRecommendations(products, cartProductIds) {
       const hasDesktopList = !!this.recommendationsList;
       const hasMobileList = !!this.recommendationsMobileList;
+      var inlineRec = this.querySelector('[data-recommendations-inline]');
 
       if (!hasDesktopList && !hasMobileList) return;
 
       if (!products || products.length === 0) {
         if (hasDesktopList) this.recommendationsList.innerHTML = '';
         if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+        if (inlineRec) inlineRec.style.display = 'none';
         this.syncInlineRecommendations();
         return;
       }
@@ -1014,9 +1042,13 @@
       if (filtered.length === 0) {
         if (hasDesktopList) this.recommendationsList.innerHTML = '';
         if (hasMobileList) this.recommendationsMobileList.innerHTML = '';
+        if (inlineRec) inlineRec.style.display = 'none';
         this.syncInlineRecommendations();
         return;
       }
+
+      // Show inline recs container when we have results
+      if (inlineRec) inlineRec.style.removeProperty('display');
 
       // Desktop version (vertical list with horizontal card layout)
       if (hasDesktopList) {
@@ -1086,17 +1118,23 @@
       card?.classList.add('is-loading');
 
       try {
-        const response = await fetch('/cart/add.js', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({ id: parseInt(variantId, 10), quantity: 1 })
-        });
+        this._ownFetch = true;
+        var recResponse;
+        try {
+          recResponse = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ id: parseInt(variantId, 10), quantity: 1 })
+          });
+        } finally {
+          this._ownFetch = false;
+        }
 
-        if (!response.ok) {
-          const errorData = await response.json();
+        if (!recResponse.ok) {
+          const errorData = await recResponse.json();
           this.showNotification(errorData.description || 'Could not add to cart', 'error');
           return;
         }
