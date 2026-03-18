@@ -673,29 +673,10 @@
     }
 
     updateFreeShipping(cart) {
-      const usContainer = this.querySelector('[data-free-shipping]');
-      const intlContainer = this.querySelector('[data-free-shipping-intl]');
-
-      // Determine if customer is US-based (geolocation only)
-      var geo = localStorage.getItem('geo');
-
-      if (!geo) {
-        // Geolocation not available yet — hide both bars
-        if (usContainer) usContainer.style.display = 'none';
-        if (intlContainer) intlContainer.style.display = 'none';
-        return;
-      }
-
-      var isUS = geo === 'US';
-
-      // Toggle visibility based on geolocation
-      if (usContainer) usContainer.style.display = isUS ? '' : 'none';
-      if (intlContainer) intlContainer.style.display = isUS ? 'none' : '';
-
-      // Update the active container
-      var container = isUS ? usContainer : intlContainer;
+      const container = this.querySelector('[data-shipping-bar]');
       if (!container) return;
 
+      container.style.display = '';
       this._updateShippingBar(container, cart);
     }
 
