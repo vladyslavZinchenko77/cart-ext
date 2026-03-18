@@ -1,5 +1,5 @@
 {% comment %}
-  Cart Drawer Free Shipping Progress Bar
+  Cart Drawer Tiered Progress Bar
   Required variables: block, cart
 {% endcomment %}
 
@@ -24,7 +24,7 @@
 
 <div
   class="simple-cart-drawer__free-shipping"
-  data-free-shipping
+  data-shipping-bar
   data-shipping-thresholds="{{ fs_thresholds }}"
   data-shipping-labels="{{ fs_labels }}"
   data-shipping-message="{{ block.settings.shipping_message | escape }}"
