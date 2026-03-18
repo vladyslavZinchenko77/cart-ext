@@ -89,6 +89,8 @@
         } else if (applyDiscountBtn) {
           this.handleApplyDiscount();
         } else if (addRecBtn) {
+          e.preventDefault();
+          e.stopPropagation();
           this.addRecommendedToCart(addRecBtn.dataset.variantId, addRecBtn);
         }
       });
